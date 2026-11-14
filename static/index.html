@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis — Personal Intelligence System</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="grid"></div>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">PERSONAL INTELLIGENCE SYSTEM · LOCAL DEMO</p>
+        <h1>JARVIS</h1>
+      </div>
+      <div class="status"><span></span> ONLINE</div>
+    </header>
+
+    <section class="hero panel">
+      <div class="orb" id="orb"><div></div></div>
+      <div class="conversation">
+        <p class="label">ASSISTANT</p>
+        <h2 id="response">Good evening. I’m reviewing your day.</h2>
+        <div class="input-row">
+          <input id="command" placeholder="Ask Jarvis, or use the microphone…" autocomplete="off">
+          <button id="send">SEND</button>
+          <button id="mic" class="icon" title="Speak to Jarvis">◉</button>
+        </div>
+        <p class="hint">Try “brief my day” or “add task finish my display board.”</p>
+      </div>
+    </section>
+
+    <section id="alerts" class="alerts"></section>
+
+    <section class="cards">
+      <article class="panel">
+        <div class="card-head"><span>TASK QUEUE</span><strong id="task-count">0</strong></div>
+        <div id="tasks" class="list"></div>
+      </article>
+      <article class="panel">
+        <div class="card-head"><span>NEXT EVENTS</span><strong id="event-count">0</strong></div>
+        <div id="events" class="list"></div>
+      </article>
+      <article class="panel">
+        <div class="card-head"><span>INBOX SIGNALS</span><strong id="message-count">0</strong></div>
+        <div id="messages" class="list"></div>
+      </article>
+    </section>
+
+    <section class="panel footer-panel">
+      <div><span class="label">NIGHTLY BRIEFING</span><p id="briefing">Loading…</p></div>
+      <button id="reset" class="quiet">RESET DEMO</button>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
+

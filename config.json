@@ -1,0 +1,17 @@
+{
+  "name": "Jarvis",
+  "timezone": "America/New_York",
+  "nightly_briefing_time": "20:30",
+  "escalation": {
+    "money_threshold": 2000,
+    "urgent_minutes": 30,
+    "priority_levels": ["critical"]
+  },
+  "llm": {
+    "enabled": true,
+    "url": "http://localhost:11434/api/chat",
+    "model": "qwen3:4b-instruct",
+    "timeout_seconds": 20
+  }
+}
+
