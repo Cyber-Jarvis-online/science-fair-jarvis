@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive science-fair lab for visualizing AI memory retrieval methods.">
+  <title>Memory Jarvis Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* High-contrast live reasoning theater */
+    .thinking-theater{background:radial-gradient(circle at 50% 48%,#17495b 0,#071821 42%,#010407 82%);color:#efffff;backdrop-filter:blur(10px)}
+    .theater-column>span{font-size:.62rem;font-weight:700;color:#b7d8de;text-shadow:0 0 12px rgba(77,228,221,.35)}
+    .core-orb,.answer-core{width:118px;height:118px;border-width:2px;background:rgba(5,25,33,.82);box-shadow:0 0 45px rgba(77,228,221,.4),inset 0 0 30px rgba(77,228,221,.18)}
+    .theater-keywords b,.theater-evidence b{border-color:#57c9ce;background:#102b36;padding:10px 12px;color:#efffff;font-size:.72rem;font-weight:700;box-shadow:0 0 18px rgba(77,228,221,.14)}
+    .route-core{width:132px;height:132px;font-size:.72rem;font-weight:800;opacity:.35}
+    #test-log-status{color:#8fb5bc;font-weight:600}#test-log-status.saved{color:#a8e063;text-shadow:0 0 10px rgba(168,224,99,.45)}
+    .assistant-view{padding:42px max(24px,6vw) 80px;display:none!important}.assistant-view.active{display:block!important}.assistant-hero{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:24px}.assistant-hero h2{font-size:clamp(2rem,5vw,4.3rem);line-height:1;margin:10px 0;max-width:850px}.assistant-hero p{color:var(--muted);max-width:760px;line-height:1.6}.assistant-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.capture-card,.briefing-card,.assistant-list-card{padding:20px}.assistant-list-card{margin-top:14px}.assistant-form{display:grid;gap:10px;margin-top:18px}.assistant-form textarea,.assistant-form input,.assistant-form select{background:#071118;border:1px solid var(--line);color:var(--text);padding:12px;font:inherit}.capture-row{display:grid;grid-template-columns:130px 1fr auto;gap:8px}.quick-captures{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.quick-captures button,.assistant-filters button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 10px;cursor:pointer}.quick-captures button:hover,.assistant-filters button.active{border-color:var(--cyan);color:var(--cyan)}.assistant-briefing{min-height:150px;color:#cde1e4;line-height:1.6}.assistant-briefing b{color:var(--cyan)}.assistant-filters{display:flex;gap:7px;margin:15px 0}.assistant-items{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.assistant-item{border:1px solid var(--line);padding:13px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:rgba(0,0,0,.15)}.assistant-item.done{opacity:.5}.assistant-item.done p{text-decoration:line-through}.assistant-item input{accent-color:var(--cyan)}.assistant-item b{font-size:.58rem;letter-spacing:.12em;color:var(--orange)}.assistant-item p{margin:5px 0;font-size:.82rem;line-height:1.4}.assistant-item small{color:var(--muted)}.item-delete{border:0;background:transparent;color:var(--muted);cursor:pointer}.empty-assistant{grid-column:1/-1;color:var(--muted);text-align:center;padding:35px}.experiment-actions{display:flex;gap:8px}.teacher-qa{padding:20px;margin-top:14px}.qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.qa-grid details{border:1px solid var(--line);padding:14px;background:rgba(0,0,0,.15)}.qa-grid summary{cursor:pointer;color:var(--cyan);font-size:.78rem}.qa-grid p{color:var(--muted);line-height:1.55;font-size:.76rem}.demo-coach{position:fixed;z-index:90;inset:0;background:rgba(1,6,9,.88);backdrop-filter:blur(12px);display:none;place-items:center;padding:20px}.demo-coach.open{display:grid}.demo-shell{width:min(850px,94vw);padding:26px}.demo-step{min-height:390px;display:grid;align-content:center;padding:35px}.demo-step .demo-number{color:var(--orange);letter-spacing:.14em;font-size:.65rem}.demo-step h3{font-size:clamp(2rem,5vw,4rem);margin:10px 0}.demo-step p{color:#c6dade;line-height:1.7;font-size:1rem;max-width:720px}.demo-script{border-left:3px solid var(--cyan);padding:14px 18px;background:rgba(77,228,221,.06);margin-top:18px}.demo-controls{display:flex;justify-content:space-between;align-items:center}.demo-controls>div{display:flex;gap:8px}
+    .experiment-conclusion{margin-top:14px;padding:22px;border-left:3px solid var(--orange)}.experiment-conclusion span{color:var(--orange);font-size:.62rem;letter-spacing:.14em}.experiment-conclusion b{display:block;font-size:1.25rem;margin:9px 0}.experiment-conclusion p{color:var(--muted);line-height:1.6;margin:0}
+    @media(max-width:800px){.core-orb,.answer-core{width:76px;height:76px}.route-core{width:94px;height:82px}}
+    @media(max-width:800px){.assistant-hero{display:block}.assistant-hero button{margin-top:12px}.assistant-grid,.assistant-items,.qa-grid{grid-template-columns:1fr}.capture-row{grid-template-columns:1fr}.experiment-actions{flex-direction:column}.demo-step{padding:18px;min-height:340px}}
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Memory Jarvis home">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span><b>MEMORY JARVIS</b><small>RETRIEVAL LAB · SCIENCE FAIR</small></span>
+    </a>
+    <nav aria-label="Lab views">
+      <button class="nav-btn active" data-view="chat">Chat Lab</button>
+      <button class="nav-btn" data-view="agent">Agent Console</button>
+      <button class="nav-btn" data-view="assistant">Assistant</button>
+      <button class="nav-btn" data-view="benchmark">Benchmark</button>
+      <button class="nav-btn" data-view="map">Memory Map</button>
+    </nav>
+    <div class="live"><span></span> DEMO ONLINE · <b id="test-log-status">PRIVATE TEST LOG</b></div>
+  </header>
+
+  <main>
+    <section id="chat-view" class="view active">
+      <aside class="memory-rail panel">
+        <div class="section-title"><span>MEMORY BANK</span><b id="memory-count">0</b></div>
+        <p class="aside-copy">Jarvis searches these stored memories before answering.</p>
+        <div id="memory-list" class="memory-list"></div>
+        <button id="add-memory" class="outline full">+ Add demo memory</button>
+        <div class="privacy-note"><b>BROWSER-SAVED MODE</b><br>Custom memories, tasks, and test results stay in this browser. Use Export Data to move them safely to another computer.</div>
+      </aside>
+
+      <section class="chat-panel panel">
+        <div class="chat-head">
+          <div><span class="kicker">CONVERSATION 01</span><h1>Ask Jarvis to remember.</h1></div>
+          <button id="clear-chat" class="ghost">Clear</button>
+        </div>
+        <div id="conversation" class="conversation">
+          <article class="message jarvis">
+            <div class="avatar">J</div>
+            <div><span>JARVIS</span><p>I can answer from stored memories and show exactly why each one was retrieved. Try a question below.</p></div>
+          </article>
+        </div>
+        <div class="suggestions" id="suggestions">
+          <button data-query="What does Nicolas prefer for project updates?">Project updates</button>
+          <button data-query="When is the science fair rehearsal?">Rehearsal time</button>
+          <button data-query="What topic did I choose for my experiment?">Experiment topic</button>
+          <button data-query="How does this system work?">How it works</button>
+          <button data-query="What are the real-world connections?">Real-world uses</button>
+          <button data-query="Show me NVDA stock">Open stock canvas</button>
+        </div>
+        <form id="query-form" class="composer">
+          <textarea id="query" rows="1" placeholder="Ask a question about the stored memories…" required></textarea>
+          <button class="send" aria-label="Send query">↗</button>
+        </form>
+      </section>
+
+      <aside class="retrieval-panel panel">
+          <div class="section-title"><span>INTELLIGENCE TRACE</span><b id="latency">—</b></div>
+        <div class="method-tabs" role="tablist" aria-label="Retrieval method">
+          <button class="method active" data-method="hybrid">Hybrid</button>
+          <button class="method" data-method="keyword">Keyword</button>
+          <button class="method" data-method="semantic">Semantic</button>
+          <button class="method" data-method="recency">Recency</button>
+        </div>
+        <div class="method-scoreboard" id="method-scoreboard" aria-label="Retrieval method scores">
+          <div data-score-method="keyword"><span>K</span><b>Keyword</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
+          <div data-score-method="semantic"><span>S</span><b>Semantic</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
+          <div data-score-method="recency"><span>R</span><b>Recency</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
+          <div data-score-method="hybrid"><span>H</span><b>Hybrid</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
+        </div>
+        <div id="trace-flow" class="trace-flow idle">
+          <div class="trace-node"><span>01</span><b>QUESTION</b><small>waiting</small></div>
+          <i></i>
+          <div class="trace-node"><span>02</span><b>CONCEPTS</b><small>waiting</small></div>
+          <i></i>
+          <div class="trace-node"><span>03</span><b>ROUTE</b><small>waiting</small></div>
+          <i></i>
+          <div class="trace-node"><span>04</span><b>ANSWER</b><small>waiting</small></div>
+        </div>
+        <div id="intent-badge" class="intent-badge">NO ACTIVE QUERY</div>
+        <button id="replay-trace" class="replay-trace" hidden>▶ Replay visualization</button>
+        <div class="signal">
+          <span>QUERY SIGNAL</span>
+          <div id="query-tokens" class="chips"><i>waiting</i></div>
+        </div>
+        <div id="rankings" class="rankings empty-state">
+          <div class="scanner"><i></i></div>
+          <p>Run a query to see which memories rise to the top.</p>
+        </div>
+        <div class="formula" id="formula">
+          <b>HYBRID SCORE</b>
+          <code>45% keyword + 40% semantic + 15% recency</code>
+        </div>
+      </aside>
+    </section>
+
+    <section id="assistant-view" class="view assistant-view">
+      <div class="assistant-hero">
+        <div><span class="kicker">PERSONAL ASSISTANT · BROWSER-SAVED</span><h2>Capture it. Organize it. Remember it.</h2><p>Tasks, notes, reminders, and custom memories are saved on this device. Export a backup when you want to continue on another computer.</p></div>
+        <div class="assistant-actions"><span id="sync-status" class="status-chip">THIS DEVICE</span><button id="export-data" class="outline">Export data</button><button id="import-data" class="outline">Import data</button><input id="import-file" type="file" accept="application/json" hidden><button id="enable-alerts" class="outline">Enable browser alerts</button></div>
+      </div>
+      <div class="assistant-grid">
+        <article class="panel capture-card">
+          <div class="section-title"><span>QUICK CAPTURE</span><b>PRIVATE SYNC</b></div>
+          <form id="assistant-form" class="assistant-form">
+            <textarea id="assistant-text" rows="3" placeholder="Example: Practice my two-minute science fair explanation" required></textarea>
+            <div class="capture-row"><select id="assistant-type"><option value="task">Task</option><option value="reminder">Reminder</option><option value="note">Note</option></select><input id="assistant-due" type="datetime-local"><button class="primary">Add to Jarvis</button></div>
+          </form>
+          <div class="quick-captures"><button data-capture="Practice the two-minute demonstration">Practice demo</button><button data-capture="Finish the science fair display board">Finish poster</button><button data-capture="Write down one limitation of the experiment">Add limitation</button></div>
+        </article>
+        <article class="panel briefing-card">
+          <div class="section-title"><span>TODAY BRIEFING</span><b id="briefing-count">0 OPEN</b></div>
+          <div id="assistant-briefing" class="assistant-briefing"><p>Add a task or note, then ask Jarvis for your briefing.</p></div>
+          <button id="generate-briefing" class="primary full">Generate my briefing</button>
+        </article>
+      </div>
+      <article class="panel phone-card">
+        <div class="phone-copy"><span class="kicker">MOVE BETWEEN DEVICES</span><h3>Your Jarvis data remains portable.</h3><p>Export one small backup file, then import it on another computer. No account, installation, or cloud connection is required.</p><div class="channel-row"><span class="channel active">PRIVATE JSON BACKUP</span><span class="channel">NO SIGN-IN</span><span class="channel">NO INSTALLATION</span></div></div>
+        <div class="phone-control"><div><span class="connection-dot ready"></span><b>Browser storage ready</b></div><button id="export-data-card" class="primary">Export my Jarvis data</button><small>Only your custom memories, tasks, notes, reminders, and local test log are included.</small></div>
+      </article>
+      <article class="panel assistant-list-card">
+        <div class="section-title"><span>MY ITEMS</span><b id="assistant-item-count">0</b></div>
+        <div class="assistant-filters"><button class="active" data-assistant-filter="all">All</button><button data-assistant-filter="task">Tasks</button><button data-assistant-filter="reminder">Reminders</button><button data-assistant-filter="note">Notes</button></div>
+        <div id="assistant-items" class="assistant-items"></div>
+      </article>
+    </section>
+
+    <section id="agent-view" class="view agent-view">
+      <div class="agent-hero">
+        <div><span class="kicker">JARVIS AGENT 2.0</span><h2>An agent that plans, uses tools, and checks its work.</h2><p>The console turns every question into an inspectable mission. It shows the goal, plan, tool choice, evidence, confidence, and final action.</p></div>
+        <div class="agent-orb" aria-label="Agent online"><i></i><i></i><b>J</b><span>ONLINE</span></div>
+      </div>
+      <div class="agent-layout">
+        <article class="panel mission-card">
+          <div class="section-title"><span>ACTIVE MISSION</span><b id="agent-mission-state">STANDBY</b></div>
+          <h3 id="agent-objective">Waiting for a question</h3>
+          <div id="agent-pipeline" class="agent-pipeline">
+            <div><span>01</span><b>Observe</b><small>Understand the request</small></div>
+            <div><span>02</span><b>Plan</b><small>Choose safe steps</small></div>
+            <div><span>03</span><b>Use tools</b><small>Memory, knowledge, action</small></div>
+            <div><span>04</span><b>Verify</b><small>Check evidence and limits</small></div>
+            <div><span>05</span><b>Respond</b><small>Explain the result</small></div>
+          </div>
+          <div class="confidence"><span>CONFIDENCE</span><div><i id="agent-confidence-bar"></i></div><b id="agent-confidence">—</b></div>
+          <div class="agent-buttons"><button id="agent-ask" class="primary">Ask Jarvis</button><button id="agent-self-test" class="outline">Run agent self-test</button></div>
+        </article>
+        <aside class="panel tool-card">
+          <div class="section-title"><span>TOOLKIT</span><b>5 TOOLS</b></div>
+          <div id="toolkit-list" class="toolkit-list">
+            <div data-tool="memory"><i></i><span><b>Memory retrieval</b><small>Search and rank stored facts</small></span><em>READY</em></div>
+            <div data-tool="knowledge"><i></i><span><b>Knowledge modules</b><small>Explain the experiment</small></span><em>READY</em></div>
+            <div data-tool="assistant"><i></i><span><b>Assistant actions</b><small>Tasks, notes, reminders</small></span><em>READY</em></div>
+            <div data-tool="sync"><i></i><span><b>Browser storage</b><small>Save tasks and memories locally</small></span><em id="tool-sync-state">READY</em></div>
+            <div data-tool="telegram"><i></i><span><b>Data portability</b><small>Export or import a backup</small></span><em id="tool-phone-state">READY</em></div>
+          </div>
+        </aside>
+      </div>
+      <article class="panel event-card"><div class="section-title"><span>AGENT EVENT STREAM</span><b>LIVE</b></div><div id="agent-events" class="agent-events"><p><time>READY</time><span>Agent initialized. Waiting for a mission.</span></p></div></article>
+    </section>
+
+    <section id="benchmark-view" class="view experiment-view">
+      <div class="experiment-hero">
+        <div>
+          <span class="kicker">THE SCIENCE-FAIR EXPERIMENT</span>
+          <h2>Which memory method recalls the right facts?</h2>
+          <p>Run the same six questions through four retrieval strategies. The benchmark measures whether the expected memory appears in the top three results.</p>
+        </div>
+        <div class="experiment-actions"><button id="start-demo" class="outline">Start 2-minute guided demo</button><button id="run-benchmark" class="primary">Run all 24 trials</button></div>
+      </div>
+      <div class="hypothesis panel">
+        <span>HYPOTHESIS</span>
+        <p>A hybrid method will retrieve more relevant memories than keyword matching alone—especially when a question paraphrases the original wording.</p>
+      </div>
+      <div class="metric-grid">
+        <article class="metric panel"><span>INDEPENDENT VARIABLE</span><b>Retrieval method</b><small>Keyword · Semantic · Recency · Hybrid</small></article>
+        <article class="metric panel"><span>DEPENDENT VARIABLE</span><b>Precision@3</b><small>Expected memories found in the top three</small></article>
+        <article class="metric panel"><span>CONTROLLED VARIABLES</span><b>Same memory bank</b><small>Same questions, weights, and result count</small></article>
+      </div>
+      <div class="results-grid">
+        <article class="panel chart-card">
+          <div class="section-title"><span>PRECISION@3</span><b id="best-method">NOT RUN</b></div>
+          <div id="benchmark-chart" class="benchmark-chart">
+            <div class="chart-placeholder">Press “Run all 24 trials” to collect results.</div>
+          </div>
+        </article>
+        <article class="panel trial-card">
+          <div class="section-title"><span>TRIAL LOG</span><b id="trial-count">0 / 24</b></div>
+          <div id="trial-log" class="trial-log"><p>No trials recorded yet.</p></div>
+        </article>
+      </div>
+      <article id="experiment-conclusion" class="panel experiment-conclusion"><span>CONCLUSION</span><b>Run the experiment first</b><p>Jarvis will compare the evidence with the hypothesis and explain what the results mean.</p></article>
+      <div class="method-explainers">
+        <article><b>01 · KEYWORD</b><p>Counts exact word overlap. Fast and explainable, but paraphrases can be missed.</p></article>
+        <article><b>02 · SEMANTIC</b><p>Compares meanings and related concepts. This demo uses an inspectable concept map instead of a hidden model.</p></article>
+        <article><b>03 · RECENCY</b><p>Ranks newer memories first. Useful for changing information, but relevance can suffer.</p></article>
+        <article><b>04 · HYBRID</b><p>Combines exact words, meaning, and freshness to balance precision and adaptability.</p></article>
+      </div>
+      <section class="teacher-qa panel">
+        <div class="section-title"><span>TEACHER &amp; JUDGE QUESTIONS</span><b>CLICK TO PRACTICE</b></div>
+        <div class="qa-grid">
+          <details><summary>Why is this a real experiment?</summary><p>It changes one independent variable—the retrieval method—and measures the same dependent variable, Precision@3, while keeping the memory bank and questions constant.</p></details>
+          <details><summary>What does the hypothesis predict?</summary><p>Hybrid retrieval should find the expected memory more often than keyword-only retrieval when questions use different wording.</p></details>
+          <details><summary>What is the biggest limitation?</summary><p>The demonstration dataset is intentionally small. It shows how the methods differ, but it cannot prove that one method wins for every possible AI system.</p></details>
+          <details><summary>What is the real-world connection?</summary><p>Search engines, medical-record systems, customer-service tools, and personal assistants all retrieve evidence before generating an answer.</p></details>
+        </div>
+      </section>
+    </section>
+
+    <section id="map-view" class="view map-view">
+      <div class="map-copy">
+        <span class="kicker">VISUAL MEMORY GRAPH</span>
+        <h2>Memories become connected concepts.</h2>
+        <p>Each large node is a stored memory. Smaller nodes show the concepts used by semantic retrieval. Select a memory to inspect its links.</p>
+        <div id="map-inspector" class="panel map-inspector"><span>SELECTED MEMORY</span><b>Choose a node</b><p>The memory text and linked concepts will appear here.</p></div>
+      </div>
+      <div class="panel map-stage"><svg id="memory-map" role="img" aria-label="Interactive memory concept graph"></svg></div>
+    </section>
+  </main>
+
+  <dialog id="memory-dialog">
+    <form method="dialog" id="memory-form">
+      <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+      <span class="kicker">NEW DEVICE-LOCAL MEMORY</span>
+      <h3>Give Jarvis something to remember.</h3>
+      <label>Memory text<textarea id="memory-text" rows="4" required placeholder="Example: I prefer short project updates every evening."></textarea></label>
+      <label>Tags<input id="memory-tags" placeholder="preference, project"></label>
+      <div class="dialog-actions"><button value="cancel" class="outline">Cancel</button><button id="save-memory" value="default" class="primary">Store memory</button></div>
+    </form>
+  </dialog>
+
+  <aside id="context-drawer" class="context-drawer" aria-hidden="true" aria-label="Visual context canvas">
+    <div class="drawer-head">
+      <div><span class="kicker">VISUAL CONTEXT CANVAS</span><h3>Stock intelligence</h3></div>
+      <button id="drawer-close" class="drawer-close" aria-label="Close visual canvas">×</button>
+    </div>
+    <div class="stock-canvas">
+      <div class="stock-identity"><div><span id="stock-company">NVIDIA</span><h4 id="stock-symbol">NVDA</h4></div><div class="demo-pill">SIMULATED DATA</div></div>
+      <div class="stock-price"><strong id="stock-index">108.4</strong><span>30-DAY INDEX</span><i id="stock-change">+8.4%</i></div>
+      <div class="chart-shell"><svg id="stock-chart" viewBox="0 0 520 210" role="img" aria-label="Illustrative thirty-day stock index chart"></svg><div class="chart-labels"><span>30 DAYS AGO · 100</span><span>TODAY</span></div></div>
+      <div class="stock-tabs" role="tablist" aria-label="Stock canvas sections"><button class="stock-tab active" data-stock-tab="overview">Overview</button><button class="stock-tab" data-stock-tab="risk">Risk</button><button class="stock-tab" data-stock-tab="memory">Memory links</button></div>
+      <div id="stock-tab-content" class="stock-tab-content"></div>
+      <div class="data-warning"><b>EDUCATIONAL DISPLAY</b><p>This is a simulated visual scenario, not a live quote or financial advice. A verified market-data connection is not enabled.</p></div>
+    </div>
+  </aside>
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <section id="thinking-theater" class="thinking-theater" aria-hidden="true" aria-label="Jarvis visual reasoning process">
+    <div class="theater-hud">
+      <div><span>JARVIS · LIVE INTELLIGENCE MAP</span><b id="theater-status">ANALYZING QUESTION</b></div>
+      <button id="skip-theater">Skip animation ×</button>
+    </div>
+    <div class="theater-question"><span>INCOMING QUESTION</span><h3 id="theater-query">—</h3></div>
+    <div class="theater-stage">
+      <div class="theater-column question-core"><div class="core-orb"><i></i><i></i><i></i><b>Q</b></div><span>QUESTION SIGNAL</span></div>
+      <div class="theater-link link-one"><i></i><i></i><i></i></div>
+      <div class="theater-column"><div id="theater-keywords" class="theater-keywords"></div><span>KEY CONCEPTS</span></div>
+      <div class="theater-link link-two"><i></i><i></i><i></i></div>
+      <div class="theater-column"><div id="theater-route" class="route-core">ROUTE</div><span>INTENT DECISION</span></div>
+      <div class="theater-link link-three"><i></i><i></i><i></i></div>
+      <div class="theater-column"><div id="theater-evidence" class="theater-evidence"></div><span>EVIDENCE FOUND</span></div>
+      <div class="theater-link link-four"><i></i><i></i><i></i></div>
+      <div class="theater-column answer-column"><div class="answer-core"><b>✓</b></div><span>ANSWER READY</span></div>
+    </div>
+    <div class="theater-progress"><i></i><span>PARSE</span><span>ROUTE</span><span>SEARCH</span><span>SYNTHESIZE</span></div>
+  </section>
+
+  <section id="demo-coach" class="demo-coach" aria-hidden="true">
+    <div class="demo-shell panel">
+      <div class="section-title"><span>2-MINUTE SCIENCE FAIR COACH</span><b id="demo-step-count">1 / 5</b></div>
+      <div id="demo-step" class="demo-step"></div>
+      <div class="demo-controls"><button id="demo-close" class="ghost">Exit</button><div><button id="demo-back" class="outline">Back</button><button id="demo-next" class="primary">Next</button></div></div>
+    </div>
+  </section>
+
+  <footer><span>MEMORY JARVIS LAB · EDUCATIONAL PROTOTYPE</span><span>Transparent retrieval, not hidden magic.</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
+
