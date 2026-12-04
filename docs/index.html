@@ -19,6 +19,8 @@
     .experiment-conclusion{margin-top:14px;padding:22px;border-left:3px solid var(--orange)}.experiment-conclusion span{color:var(--orange);font-size:.62rem;letter-spacing:.14em}.experiment-conclusion b{display:block;font-size:1.25rem;margin:9px 0}.experiment-conclusion p{color:var(--muted);line-height:1.6;margin:0}
     @media(max-width:800px){.core-orb,.answer-core{width:76px;height:76px}.route-core{width:94px;height:82px}}
     @media(max-width:800px){.assistant-hero{display:block}.assistant-hero button{margin-top:12px}.assistant-grid,.assistant-items,.qa-grid{grid-template-columns:1fr}.capture-row{grid-template-columns:1fr}.experiment-actions{flex-direction:column}.demo-step{padding:18px;min-height:340px}}
+    .chat-panel .method-tabs{margin:4px 20px 12px}.chat-panel #method-status{margin:8px 20px 0}
+    @media(min-width:480px){.chat-panel .method-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
   </style>
 </head>
 <body>
@@ -64,9 +66,14 @@
           <button data-query="What does the student prefer for project updates?">Project updates</button>
           <button data-query="When is the science fair rehearsal?">Rehearsal time</button>
           <button data-query="What topic did I choose for my experiment?">Experiment topic</button>
-          <button data-query="How does this system work?">How it works</button>
-          <button data-query="What are the real-world connections?">Real-world uses</button>
-          <button data-query="Show me NVDA stock">Open stock canvas</button>
+          <button data-query="What did the advisor request for the demo?">Advisor request</button>
+        </div>
+        <p id="method-status" class="aside-copy" role="status">Choose a retrieval method before asking a question.</p>
+        <div class="method-tabs" role="group" aria-label="Retrieval method">
+          <button class="method" aria-pressed="false" data-method="hybrid">Hybrid</button>
+          <button class="method" aria-pressed="false" data-method="keyword">Keyword</button>
+          <button class="method" aria-pressed="false" data-method="semantic">Semantic</button>
+          <button class="method" aria-pressed="false" data-method="recency">Recency</button>
         </div>
         <form id="query-form" class="composer">
           <textarea id="query" rows="1" placeholder="Ask a question about the stored memories…" required></textarea>
@@ -76,18 +83,6 @@
 
       <aside class="retrieval-panel panel">
           <div class="section-title"><span>INTELLIGENCE TRACE</span><b id="latency">—</b></div>
-        <div class="method-tabs" role="tablist" aria-label="Retrieval method">
-          <button class="method active" data-method="hybrid">Hybrid</button>
-          <button class="method" data-method="keyword">Keyword</button>
-          <button class="method" data-method="semantic">Semantic</button>
-          <button class="method" data-method="recency">Recency</button>
-        </div>
-        <div class="method-scoreboard" id="method-scoreboard" aria-label="Retrieval method scores">
-          <div data-score-method="keyword"><span>K</span><b>Keyword</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
-          <div data-score-method="semantic"><span>S</span><b>Semantic</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
-          <div data-score-method="recency"><span>R</span><b>Recency</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
-          <div data-score-method="hybrid"><span>H</span><b>Hybrid</b><i style="--score:0%"></i><strong>—</strong><small>waiting</small></div>
-        </div>
         <div id="trace-flow" class="trace-flow idle">
           <div class="trace-node"><span>01</span><b>QUESTION</b><small>waiting</small></div>
           <i></i>
@@ -108,8 +103,8 @@
           <p>Run a query to see which memories rise to the top.</p>
         </div>
         <div class="formula" id="formula">
-          <b>HYBRID SCORE</b>
-          <code>45% keyword + 40% semantic + 15% recency</code>
+          <b>RETRIEVAL SCORE</b>
+          <code>Ask a question to see the selected method’s score.</code>
         </div>
       </aside>
     </section>
@@ -305,7 +300,7 @@
   </section>
 
   <footer><span>MEMORY JARVIS LAB · EDUCATIONAL PROTOTYPE</span><span>Transparent retrieval, not hidden magic.</span></footer>
-  <script src="app.js?v=trial-wipe"></script>
+  <script src="app.js?v=selected-retrieval"></script>
 </body>
 </html>
 
