@@ -4,16 +4,16 @@ const CONCEPTS={
   project:['project','experiment','science','fair','study'], rehearsal:['rehearsal','practice','runthrough','presentation'],
   time:['time','when','schedule','date','calendar'], memory:['memory','remember','recall','retrieval','stored'],
   topic:['topic','question','subject','focus','research'], visual:['visual','graph','diagram','display','show'],
-  privacy:['privacy','private','local','secure','personal'], teacher:['teacher','advisor','mentor','rivera'],
+  privacy:['privacy','private','local','secure','personal'], teacher:['teacher','advisor','mentor'],
   preference:['prefer','preference','like','want','choice'], laptop:['laptop','computer','device','mac']
 };
 const DEFAULT_MEMORIES=[
-  {id:'M1',text:'Nicolas prefers short project updates every evening instead of constant notifications.',tags:['preference','update'],days:2,source:'Conversation'},
-  {id:'M2',text:'The science fair rehearsal is Tuesday at 4:00 PM in the school library.',tags:['schedule','rehearsal'],days:1,source:'Calendar'},
+  {id:'M1',text:'The student prefers short project updates every evening instead of constant notifications.',tags:['preference','update'],days:2,source:'Conversation'},
+  {id:'M2',text:'The science fair rehearsal is Thursday at 3:00 PM in the library.',tags:['schedule','rehearsal'],days:1,source:'Calendar'},
   {id:'M3',text:'The experiment studies how keyword, semantic, recency, and hybrid memory retrieval methods compare.',tags:['science fair','topic'],days:4,source:'Project note'},
   {id:'M4',text:'The final website should visualize why each memory was retrieved and work on another laptop.',tags:['visual','website'],days:3,source:'Conversation'},
   {id:'M5',text:'Personal memories should remain private and account passwords must never be stored in the project.',tags:['privacy','safety'],days:7,source:'Safety rule'},
-  {id:'M6',text:'Ms. Rivera asked for a two-minute demonstration that clearly states the hypothesis and variables.',tags:['teacher','presentation'],days:12,source:'Inbox'},
+  {id:'M6',text:'The advisor asked for a two-minute demonstration that clearly states the hypothesis and variables.',tags:['teacher','presentation'],days:12,source:'Inbox'},
   {id:'M7',text:'The old trading Jarvis project is on standby and separate from the personal assistant science-fair work.',tags:['project','boundary'],days:31,source:'Decision'}
 ];
 const BENCHMARKS=[
@@ -39,13 +39,14 @@ const KNOWLEDGE={
  limits:{title:'LIMITATIONS',answer:'This prototype uses a small demonstration memory bank and an inspectable concept map instead of a production embedding model. Its benchmark is useful for demonstrating method differences, but it is not large enough to prove universal performance.',evidence:['Small datasets can exaggerate differences.','The concept map is transparent but less flexible than a trained embedding model.','A larger blind test set would make the conclusion stronger.']},
  agent:{title:'WHAT MAKES THIS AN AGENT',answer:'A chatbot mainly returns text. This Jarvis prototype also makes a plan, selects a tool, retrieves evidence, checks whether the evidence is sufficient, and can take limited actions such as saving a task or organizing a reminder. Its decisions remain visible so a student can explain what happened.',evidence:['Planner: turns a goal into steps.','Tools: memory, knowledge, assistant actions, and browser storage.','Verifier: lowers confidence or refuses when evidence is missing.']},
  science:{title:'THE SCIENCE BEHIND RETRIEVAL',answer:'Memory retrieval can be tested because each method produces a ranked list. The experiment changes only the ranking method and measures whether the expected memory appears near the top. Precision@3 is the fraction of questions where the correct memory appears among the first three results.',evidence:['Independent variable: retrieval method.','Dependent variable: Precision@3.','Controls: same questions, memories, result count, and device.']},
- examples:{title:'EXAMPLE RETRIEVAL',answer:'If a memory says “the rehearsal is Tuesday” and the question asks “when do I practice,” keyword matching may miss it because the words differ. Semantic retrieval can connect rehearsal with practice. Recency may prefer a newer but irrelevant note. Hybrid retrieval combines all three signals.',evidence:['Exact words support keyword matching.','Related meanings support semantic matching.','The memory age contributes a recency score.']},
+ examples:{title:'EXAMPLE RETRIEVAL',answer:'If a memory says “the rehearsal is Thursday” and the question asks “when do I practice,” keyword matching may miss it because the words differ. Semantic retrieval can connect rehearsal with practice. Recency may prefer a newer but irrelevant note. Hybrid retrieval combines all three signals.',evidence:['Exact words support keyword matching.','Related meanings support semantic matching.','The memory age contributes a recency score.']},
  safety:{title:'SAFETY AND TRUTHFULNESS',answer:'Jarvis should not invent facts when a tool or data source is missing. It labels simulated stock visuals, keeps secrets on the server, records evidence for inspection, and refuses to claim live information without a verified live source.',evidence:['Unknown facts are not presented as memories.','Credentials are never placed in browser code.','Confidence depends on evidence quality, not writing style.']}
 };
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tokenize=s=>String(s).toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>!STOP.has(w))||[];
 const concepts=tokens=>{const out=new Set(tokens);for(const [concept,words] of Object.entries(CONCEPTS))if(tokens.some(t=>words.includes(t)))out.add(concept);return [...out]};
+const WIPE_KEY='memory-jarvis-wiped';
 let memories=loadMemories(), method='hybrid', lastQuery='', lastResults=[], lastRoute='idle', lastTheater=null, theaterTimer=null;
 const TEST_SESSION=sessionStorage.getItem('memory-jarvis-test-session')||crypto.randomUUID();
 sessionStorage.setItem('memory-jarvis-test-session',TEST_SESSION);
@@ -58,7 +59,13 @@ const DEMO_STEPS=[
  {label:'CONCLUSION',title:'Let the evidence decide.',body:'Compare the final percentages with the hypothesis. A result that rejects the hypothesis is still scientifically useful. Finish by naming the small-dataset limitation and the real-world connection.',script:'“The evidence supported—or did not support—my hypothesis. The main limitation is the small demonstration dataset.”'}
 ];
 
-function loadMemories(){try{const custom=JSON.parse(localStorage.getItem('memory-jarvis-custom')||'[]');return [...DEFAULT_MEMORIES,...custom]}catch{return [...DEFAULT_MEMORIES]}}
+function loadMemories(){
+ const presets=localStorage.getItem(WIPE_KEY)?[]:DEFAULT_MEMORIES;
+ try{
+  const custom=JSON.parse(localStorage.getItem('memory-jarvis-custom')||'[]');
+  return Array.isArray(custom)?[...presets,...custom]:[...presets];
+ }catch{return [...presets]}
+}
 let syncTimer=null,syncReady=true;
 function setSyncStatus(text,state=''){
  const el=$('#sync-status');if(el){el.textContent=text;el.className=`status-chip ${state}`}
@@ -145,7 +152,7 @@ function classifyIntent(query){
  if(assistantIntent(query))return 'assistant';
  if(stockSymbol(query))return 'visual';
  const q=query.toLowerCase();
- if(/\b(my|i|me|remember|stored|previous|prefer|nicolas|rehearsal|rivera)\b|trading jarvis/.test(q)&&!/how does|real.world|connection|method|limitation|hypothesis|variable/.test(q))return 'memory';
+ if(/\b(my|i|me|remember|stored|previous|prefer|student|rehearsal|advisor)\b|trading jarvis/.test(q)&&!/how does|real.world|connection|method|limitation|hypothesis|variable/.test(q))return 'memory';
  return 'knowledge';
 }
 function knowledgeFor(query){
@@ -211,6 +218,10 @@ function beginAgentMission(query,route,evidence=[]){
 function agentReport(route,evidence=[]){const confidence=confidenceFor(route,evidence),tool={memory:'MEMORY',knowledge:'KNOWLEDGE',visual:'VISUAL',assistant:'ACTION'}[route]||'ROUTER';return `<span class="agent-report"><i><b>PLAN</b> ${route==='assistant'?'act then confirm':'retrieve then verify'}</i><i><b>TOOL</b> ${tool}</i><i><b>CONFIDENCE</b> ${confidence}%</i></span>`}
 function addMessage(role,html,label='GROUNDED IN MEMORY',route='',evidence=[]){const a=document.createElement('article');a.className=`message ${role}`;a.innerHTML=role==='user'?`<div><p>${esc(html)}</p></div>`:`<div class="avatar">J</div><div><span>JARVIS · ${label}</span><p>${html}${route?agentReport(route,evidence):''}</p></div>`;$('#conversation').append(a);$('#conversation').scrollTop=$('#conversation').scrollHeight}
 function runQuery(query){
+ if(query.trim().toLowerCase()==='wipe memory'){
+  openWipeDialog();
+  return;
+ }
  lastQuery=query;addMessage('user',query);lastRoute=classifyIntent(query);
  if(lastRoute==='assistant'){
   const result=handleAssistantQuery(query);beginAgentMission(query,'assistant',result.evidence);renderFlow(query,'assistant',result.evidence[0]||'ASSISTANT');$('#latency').textContent='agent';$('#query-tokens').innerHTML=concepts(tokenize(query)).map(x=>`<i>${esc(x)}</i>`).join('');$('#rankings').classList.remove('empty-state');$('#rankings').innerHTML=result.evidence.map((e,i)=>`<article class="knowledge-card"><b>ASSISTANT ${String(i+1).padStart(2,'0')}</b><p>${esc(e)}</p></article>`).join('');$('#formula').innerHTML='<b>ACTION ROUTE</b><code>plan → act → verify → confirm</code>';playTheater(query,'assistant',result.evidence);setTimeout(()=>{addMessage('jarvis',result.response,'PERSONAL ASSISTANT','assistant',result.evidence);logInteraction(query,'assistant',result.response,result.evidence)},2800);return;
@@ -237,6 +248,34 @@ $$('[data-query]').forEach(b=>b.onclick=()=>runQuery(b.dataset.query));
 $('#clear-chat').onclick=()=>{$('#conversation').innerHTML='<article class="message jarvis"><div class="avatar">J</div><div><span>JARVIS</span><p>Conversation cleared. The memory bank is unchanged.</p></div></article>'};
 $('#add-memory').onclick=()=>$('#memory-dialog').showModal();
 $('#save-memory').onclick=e=>{e.preventDefault();const text=$('#memory-text').value.trim();if(!text)return;const n=memories.filter(m=>m.custom).length+1;memories.push({id:`U${n}`,text,tags:$('#memory-tags').value.split(',').map(x=>x.trim()).filter(Boolean),days:0,source:'You',custom:true});saveCustom();renderMemories();$('#memory-form').reset();$('#memory-dialog').close()};
+function openWipeDialog(){
+ $('#wipe-form').reset();
+ $('#wipe-error').hidden=true;
+ $('#wipe-dialog').showModal();
+ $('#wipe-confirmation').focus();
+}
+$('#wipe-memory').onclick=openWipeDialog;
+$$('#wipe-dialog button[value="cancel"]').forEach(button=>{button.onclick=()=>$('#wipe-dialog').close()});
+$('#wipe-form').onsubmit=event=>{
+ event.preventDefault();
+ if($('#wipe-confirmation').value.trim()!=='CONFIRM WIPE MEMORY'){
+  $('#wipe-error').hidden=false;
+  return;
+ }
+ for(const key of ['memory-jarvis-custom','memory-jarvis-assistant','memory-jarvis-test-log','memory-jarvis-last-wipe-backup']){
+  localStorage.removeItem(key);
+ }
+ sessionStorage.removeItem('memory-jarvis-test-session');
+ localStorage.setItem(WIPE_KEY,crypto.randomUUID());
+ location.reload();
+};
+$('#wipe-confirmation').oninput=()=>{$('#wipe-error').hidden=true};
+window.addEventListener('storage',event=>{
+ if(event.key===WIPE_KEY&&event.newValue){
+  sessionStorage.removeItem('memory-jarvis-test-session');
+  location.reload();
+ }
+});
 $('#drawer-close').onclick=closeDrawer;$('#drawer-backdrop').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 $('#skip-theater').onclick=closeTheater;$('#replay-trace').onclick=()=>{if(lastTheater)playTheater(lastTheater.query,lastTheater.route,lastTheater.evidence)};
 $$('.stock-tab').forEach(b=>b.onclick=()=>{$$('.stock-tab').forEach(x=>x.classList.toggle('active',x===b));$('#stock-tab-content').innerHTML=stockTab($('#context-drawer').dataset.symbol,b.dataset.stockTab)});
@@ -246,7 +285,7 @@ $$('[data-assistant-filter]').forEach(b=>b.onclick=()=>{assistantFilter=b.datase
 $('#generate-briefing').onclick=()=>{const text=generateBriefing();logInteraction('Generate my briefing','assistant-briefing',text,assistantItems.filter(x=>!x.done).slice(0,3).map(x=>x.text))};
 $('#enable-alerts').onclick=async()=>{if(!('Notification'in window)){$('#enable-alerts').textContent='Alerts unsupported';return}const permission=await Notification.requestPermission();$('#enable-alerts').textContent=permission==='granted'?'Alerts enabled':'Alerts not enabled'};
 function exportJarvisData(){const payload={format:'memory-jarvis-backup',version:1,exportedAt:new Date().toISOString(),customMemories:memories.filter(m=>m.custom),assistantItems,testLog:JSON.parse(localStorage.getItem('memory-jarvis-test-log')||'[]')};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`memory-jarvis-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);agentEvent('EXPORT','Jarvis backup downloaded.')}
-function importJarvisData(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.format!=='memory-jarvis-backup')throw new Error('Not a Jarvis backup');const custom=Array.isArray(data.customMemories)?data.customMemories:[],items=Array.isArray(data.assistantItems)?data.assistantItems:[],logs=Array.isArray(data.testLog)?data.testLog:[];localStorage.setItem('memory-jarvis-custom',JSON.stringify(custom));localStorage.setItem('memory-jarvis-assistant',JSON.stringify(items));localStorage.setItem('memory-jarvis-test-log',JSON.stringify(logs));memories=[...DEFAULT_MEMORIES,...custom];assistantItems=items;renderMemories();renderAssistant();setSyncStatus('IMPORT COMPLETE','ready');agentEvent('IMPORT','Jarvis backup restored.')}catch(error){alert(`Import failed: ${error.message}`)}};reader.readAsText(file)}
+function importJarvisData(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.format!=='memory-jarvis-backup')throw new Error('Not a Jarvis backup');const custom=Array.isArray(data.customMemories)?data.customMemories:[],items=Array.isArray(data.assistantItems)?data.assistantItems:[],logs=Array.isArray(data.testLog)?data.testLog:[];localStorage.setItem('memory-jarvis-custom',JSON.stringify(custom));localStorage.setItem('memory-jarvis-assistant',JSON.stringify(items));localStorage.setItem('memory-jarvis-test-log',JSON.stringify(logs));memories=loadMemories();assistantItems=items;renderMemories();renderAssistant();setSyncStatus('IMPORT COMPLETE','ready');agentEvent('IMPORT','Jarvis backup restored.')}catch(error){alert(`Import failed: ${error.message}`)}};reader.readAsText(file)}
 $('#export-data').onclick=exportJarvisData;$('#export-data-card').onclick=exportJarvisData;$('#import-data').onclick=()=>$('#import-file').click();$('#import-file').onchange=e=>{const file=e.target.files?.[0];if(file)importJarvisData(file);e.target.value=''};
 $('#agent-ask').onclick=()=>{switchView('chat');$('#query').focus()};
 $('#agent-self-test').onclick=()=>{switchView('agent');beginAgentMission('Verify that Jarvis can plan, retrieve evidence, protect private data, and report limitations.','knowledge',['Planner online','Memory tool online','Safety verifier online']);setTimeout(()=>agentEvent('SELF TEST','All core agent systems passed. Phone relay may still require setup.'),1900)};

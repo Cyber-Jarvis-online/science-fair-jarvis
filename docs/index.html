@@ -14,6 +14,7 @@
     .theater-keywords b,.theater-evidence b{border-color:#57c9ce;background:#102b36;padding:10px 12px;color:#efffff;font-size:.72rem;font-weight:700;box-shadow:0 0 18px rgba(77,228,221,.14)}
     .route-core{width:132px;height:132px;font-size:.72rem;font-weight:800;opacity:.35}
     #test-log-status{color:#8fb5bc;font-weight:600}#test-log-status.saved{color:#a8e063;text-shadow:0 0 10px rgba(168,224,99,.45)}
+    .danger{border-color:rgba(255,92,92,.5)!important;color:#ff8d8d!important;margin-top:8px}.danger:hover{border-color:#ff5c5c!important;background:rgba(255,92,92,.08)!important}.danger-text{color:#ff8d8d!important}
     .assistant-view{padding:42px max(24px,6vw) 80px;display:none!important}.assistant-view.active{display:block!important}.assistant-hero{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:24px}.assistant-hero h2{font-size:clamp(2rem,5vw,4.3rem);line-height:1;margin:10px 0;max-width:850px}.assistant-hero p{color:var(--muted);max-width:760px;line-height:1.6}.assistant-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.capture-card,.briefing-card,.assistant-list-card{padding:20px}.assistant-list-card{margin-top:14px}.assistant-form{display:grid;gap:10px;margin-top:18px}.assistant-form textarea,.assistant-form input,.assistant-form select{background:#071118;border:1px solid var(--line);color:var(--text);padding:12px;font:inherit}.capture-row{display:grid;grid-template-columns:130px 1fr auto;gap:8px}.quick-captures{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.quick-captures button,.assistant-filters button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 10px;cursor:pointer}.quick-captures button:hover,.assistant-filters button.active{border-color:var(--cyan);color:var(--cyan)}.assistant-briefing{min-height:150px;color:#cde1e4;line-height:1.6}.assistant-briefing b{color:var(--cyan)}.assistant-filters{display:flex;gap:7px;margin:15px 0}.assistant-items{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.assistant-item{border:1px solid var(--line);padding:13px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:rgba(0,0,0,.15)}.assistant-item.done{opacity:.5}.assistant-item.done p{text-decoration:line-through}.assistant-item input{accent-color:var(--cyan)}.assistant-item b{font-size:.58rem;letter-spacing:.12em;color:var(--orange)}.assistant-item p{margin:5px 0;font-size:.82rem;line-height:1.4}.assistant-item small{color:var(--muted)}.item-delete{border:0;background:transparent;color:var(--muted);cursor:pointer}.empty-assistant{grid-column:1/-1;color:var(--muted);text-align:center;padding:35px}.experiment-actions{display:flex;gap:8px}.teacher-qa{padding:20px;margin-top:14px}.qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.qa-grid details{border:1px solid var(--line);padding:14px;background:rgba(0,0,0,.15)}.qa-grid summary{cursor:pointer;color:var(--cyan);font-size:.78rem}.qa-grid p{color:var(--muted);line-height:1.55;font-size:.76rem}.demo-coach{position:fixed;z-index:90;inset:0;background:rgba(1,6,9,.88);backdrop-filter:blur(12px);display:none;place-items:center;padding:20px}.demo-coach.open{display:grid}.demo-shell{width:min(850px,94vw);padding:26px}.demo-step{min-height:390px;display:grid;align-content:center;padding:35px}.demo-step .demo-number{color:var(--orange);letter-spacing:.14em;font-size:.65rem}.demo-step h3{font-size:clamp(2rem,5vw,4rem);margin:10px 0}.demo-step p{color:#c6dade;line-height:1.7;font-size:1rem;max-width:720px}.demo-script{border-left:3px solid var(--cyan);padding:14px 18px;background:rgba(77,228,221,.06);margin-top:18px}.demo-controls{display:flex;justify-content:space-between;align-items:center}.demo-controls>div{display:flex;gap:8px}
     .experiment-conclusion{margin-top:14px;padding:22px;border-left:3px solid var(--orange)}.experiment-conclusion span{color:var(--orange);font-size:.62rem;letter-spacing:.14em}.experiment-conclusion b{display:block;font-size:1.25rem;margin:9px 0}.experiment-conclusion p{color:var(--muted);line-height:1.6;margin:0}
     @media(max-width:800px){.core-orb,.answer-core{width:76px;height:76px}.route-core{width:94px;height:82px}}
@@ -42,6 +43,7 @@
       <aside class="memory-rail panel">
         <div class="section-title"><span>MEMORY BANK</span><b id="memory-count">0</b></div>
         <p class="aside-copy">Jarvis searches these stored memories before answering.</p>
+        <button id="wipe-memory" class="outline danger full">Start new trial · wipe trial memory</button>
         <div id="memory-list" class="memory-list"></div>
         <button id="add-memory" class="outline full">+ Add demo memory</button>
         <div class="privacy-note"><b>BROWSER-SAVED MODE</b><br>Custom memories, tasks, and test results stay in this browser. Use Export Data to move them safely to another computer.</div>
@@ -59,7 +61,7 @@
           </article>
         </div>
         <div class="suggestions" id="suggestions">
-          <button data-query="What does Nicolas prefer for project updates?">Project updates</button>
+          <button data-query="What does the student prefer for project updates?">Project updates</button>
           <button data-query="When is the science fair rehearsal?">Rehearsal time</button>
           <button data-query="What topic did I choose for my experiment?">Experiment topic</button>
           <button data-query="How does this system work?">How it works</button>
@@ -246,6 +248,18 @@
     </form>
   </dialog>
 
+  <dialog id="wipe-dialog">
+    <form method="dialog" id="wipe-form">
+      <button type="button" class="dialog-close" value="cancel" aria-label="Close">×</button>
+      <span class="kicker danger-text">MANUAL ACTION ONLY</span>
+      <h3>Start a clean trial?</h3>
+      <p class="aside-copy">This removes every displayed memory, assistant item, and local test result. The memory bank will remain empty after refreshing. Jarvis will never do this automatically.</p>
+      <label>Type <b>CONFIRM WIPE MEMORY</b><input id="wipe-confirmation" autocomplete="off" spellcheck="false" placeholder="CONFIRM WIPE MEMORY"></label>
+      <p id="wipe-error" class="danger-text" hidden>The confirmation phrase does not match.</p>
+      <div class="dialog-actions"><button type="button" value="cancel" class="outline">Cancel</button><button id="confirm-wipe" type="submit" class="outline danger">Wipe trial memory</button></div>
+    </form>
+  </dialog>
+
   <aside id="context-drawer" class="context-drawer" aria-hidden="true" aria-label="Visual context canvas">
     <div class="drawer-head">
       <div><span class="kicker">VISUAL CONTEXT CANVAS</span><h3>Stock intelligence</h3></div>
@@ -291,7 +305,7 @@
   </section>
 
   <footer><span>MEMORY JARVIS LAB · EDUCATIONAL PROTOTYPE</span><span>Transparent retrieval, not hidden magic.</span></footer>
-  <script src="app.js"></script>
+  <script src="app.js?v=trial-wipe"></script>
 </body>
 </html>
 
