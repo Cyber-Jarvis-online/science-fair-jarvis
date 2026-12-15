@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Judge Mode</title><link rel="stylesheet" href="judge.css">
+</head><body>
+<header><div><b class="logo">◉ &nbsp; JARVIS</b> <span> / JUDGE MODE</span></div><button id="reset">New visitor ↻</button></header>
+<main>
+<section class="intro"><div><small>INTERACTIVE EXHIBIT &nbsp; / &nbsp; AI MEMORY</small>
+<h1>One question. <em>Four searches.</em></h1>
+<p>Can the way an AI finds memories change its answer?</p></div>
+<button id="guide">▷ &nbsp; 60-second tour</button></section>
+<aside id="tour" hidden><div><small id="clock"></small><strong id="tip"></strong></div><button id="next">Next →</button><button id="end">End tour</button><progress max="60" value="0"></progress></aside>
+<section class="panel">
+<form id="ask"><input id="q" aria-label="Your question" required maxlength="170" placeholder="Challenge Jarvis with a question"><button class="go">Trace question ↗</button></form>
+<div id="presets"></div>
+<div id="stages"><span>01 Question</span><span>02 Rank notes</span><span>03 Select evidence</span><span>04 Generate</span></div>
+<div class="workspace">
+<div><small>DEMO MEMORIES &nbsp; → &nbsp; RETRIEVAL METHODS</small>
+<svg viewBox="0 0 520 280" id="network" aria-label="Memory connections. Choose a note or method to inspect it."></svg></div>
+<div class="inspect"><small id="label"></small><h2 id="title"></h2><p id="explain"></p>
+<div id="note" aria-live="polite"></div>
+<details><summary>Why did these notes qualify?</summary><p id="threshold"></p></details></div>
+</div>
+</section>
+<div class="row"><h2>Compare answers</h2><button class="go" id="generate">Generate all four →</button></div>
+<p id="current"></p><p id="status" role="status">Retrieval works instantly. Live answers use local Qwen 1.5B and require WebGPU. First download is about 1 GB.</p>
+<div id="cards"></div>
+<section class="panel" id="results"><small>VISITOR SCORES &nbsp; / &nbsp; THIS TAB ONLY</small>
+<h2>How did each method do?</h2>
+<div id="metrics"></div><div id="chart"></div>
+<p>Grade against all seven fictional memories. Choose one outcome, then flag any invented facts or off-topic content. Flags can overlap. Each rate uses all graded answers for that method, including abstentions.</p>
+<p>These are visitor opinions. They never enter the research results. New visitor clears this page’s session.</p></section>
+<footer>JARVIS &nbsp; / &nbsp; SCIENCE FAIR &nbsp; • &nbsp; No research data loaded</footer>
+</main>
+<script src="core.js?v=4"></script><script src="judge.js"></script></body></html>

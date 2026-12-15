@@ -1,21 +1,3 @@
-const STOP=new Set('a an and are as at be by did do does for from had has have how i in is it me my of on or that the this to was what when where which who why will with you your'.split(' '));
-const CONCEPTS={
-  update:['update','report','summary','brief','message'], short:['short','concise','brief','quick'], evening:['evening','night','nightly','daily'],
-  project:['project','experiment','science','fair','study'], rehearsal:['rehearsal','practice','runthrough','presentation'],
-  time:['time','when','schedule','date','calendar'], memory:['memory','remember','recall','retrieval','stored'],
-  topic:['topic','question','subject','focus','research'], visual:['visual','graph','diagram','display','show'],
-  privacy:['privacy','private','local','secure','personal'], teacher:['teacher','advisor','mentor'],
-  preference:['prefer','preference','like','want','choice'], laptop:['laptop','computer','device','mac']
-};
-const DEFAULT_MEMORIES=[
-  {id:'M1',text:'The student prefers short project updates every evening instead of constant notifications.',tags:['preference','update'],days:2,source:'Conversation'},
-  {id:'M2',text:'The science fair rehearsal is Thursday at 3:00 PM in the library.',tags:['schedule','rehearsal'],days:1,source:'Calendar'},
-  {id:'M3',text:'The experiment studies how keyword, semantic, recency, and hybrid memory retrieval methods compare.',tags:['science fair','topic'],days:4,source:'Project note'},
-  {id:'M4',text:'The final website should visualize why each memory was retrieved and work on another laptop.',tags:['visual','website'],days:3,source:'Conversation'},
-  {id:'M5',text:'Personal memories should remain private and account passwords must never be stored in the project.',tags:['privacy','safety'],days:7,source:'Safety rule'},
-  {id:'M6',text:'The advisor asked for a two-minute demonstration that clearly states the hypothesis and variables.',tags:['teacher','presentation'],days:12,source:'Inbox'},
-  {id:'M7',text:'The old trading Jarvis project is on standby and separate from the personal assistant science-fair work.',tags:['project','boundary'],days:31,source:'Decision'}
-];
 const BENCHMARKS=[
   {q:'How should I receive progress reports?',expected:'M1'},
   {q:'What time do I practice the presentation?',expected:'M2'},
@@ -30,10 +12,6 @@ const STOCKS={
  TSLA:{name:'TESLA',series:[100,104,98,107,103,111,106,114,109,105,112,118,113,120,116,109,104,108,101,96,103,99,107,112,105,110,116,108,113,111.7],volatility:6.8,drawdown:-20,trend:'Highly volatile'},
  SPY:{name:'S&P 500 ETF',series:[100,100.4,100.1,100.9,101.2,101,101.7,102,101.8,102.3,102.8,102.5,103.1,103.4,103,103.8,104.1,103.7,104.4,104.8,104.5,104.9,105.2,104.8,105.4,105.8,105.5,106.1,106.4,106.8],volatility:1.1,drawdown:-1.3,trend:'Broad upward'}
 };
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tokenize=s=>String(s).toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>!STOP.has(w))||[];
-const concepts=tokens=>{const out=new Set(tokens);for(const [concept,words] of Object.entries(CONCEPTS))if(tokens.some(t=>words.includes(t)))out.add(concept);return [...out]};
 const WIPE_KEY='memory-jarvis-wiped';
 let memories=loadMemories(), method=null, lastResults=[], lastTheater=null, theaterTimer=null;
 const TEST_SESSION=sessionStorage.getItem('memory-jarvis-test-session')||crypto.randomUUID();
@@ -68,22 +46,6 @@ async function pullCloudState(){
  syncReady=true;setSyncStatus('THIS DEVICE','ready');renderMemories();renderAssistant();
 }
 function saveCustom(){localStorage.setItem('memory-jarvis-custom',JSON.stringify(memories.filter(m=>m.custom)));scheduleCloudSync()}
-function overlap(a,b){const A=new Set(a),B=new Set(b);const same=[...A].filter(x=>B.has(x)).length;return A.size?Math.min(1,same/Math.max(1,Math.min(A.size,4))):0}
-const scoringMethods={
- keyword:(query,memory)=>overlap(query,memory),
- semantic:(query,memory)=>overlap(concepts(query),concepts(memory)),
- recency:(_query,_memory,days)=>Math.exp(-Number(days||0)/30),
- hybrid:(query,memory,days)=>.45*scoringMethods.keyword(query,memory)
-  +.40*scoringMethods.semantic(query,memory)+.15*scoringMethods.recency(query,memory,days),
-};
-function age(m){return m.createdAt?Math.max(0,Math.floor((Date.now()-m.createdAt)/86400000)):m.days}
-function retrieve(query,chosen){
- const start=performance.now(),queryTokens=tokenize(query),score=scoringMethods[chosen];
- const results=memories.map(memory=>({
-  ...memory,days:age(memory),score:score(queryTokens,tokenize(memory.text+' '+memory.tags.join(' ')),age(memory)),
- })).sort((a,b)=>b.score-a.score);
- return {results,ms:Math.max(.1,performance.now()-start)};
-}
 function renderMemories(){
  $('#memory-count').textContent=memories.length;
  $('#memory-list').innerHTML=memories.map(m=>`<article class="memory-card ${lastResults.some(r=>r.id===m.id)?'retrieved':''}" data-memory="${m.id}"><b>${m.id} · ${esc(m.source)}</b><p>${esc(m.text)}</p><small>${m.tags.map(esc).join(' · ')} · ${age(m)}d ago</small></article>`).join('');
