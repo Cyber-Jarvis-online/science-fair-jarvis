@@ -22,8 +22,56 @@
     .chat-panel .method-tabs{margin:4px 20px 12px}.chat-panel #method-status{margin:8px 20px 0}
     @media(min-width:480px){.chat-panel .method-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
   </style>
+<link rel="stylesheet" href="exhibit.css?v=1">
 </head>
 <body>
+<script>if(location.hash!=='#lab'&&(new URLSearchParams(location.search).get('release')==='trial-wipe'||['#exhibit','#tutorial','#applications'].includes(location.hash)))document.body.classList.add('show-expo')</script>
+<div id="exhibit">
+ <div class="expo-wrap">
+ <div class="expo-nav">
+  <a class="expo-logo" href="#exhibit"><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="21" cy="21" rx="19" ry="8" transform="rotate(45 21 21)"/><ellipse cx="21" cy="21" rx="19" ry="8" transform="rotate(-45 21 21)"/><circle cx="21" cy="21" r="3" fill="currentColor"/></svg>JARVIS</a>
+  <div class="expo-links"><a href="#tutorial">How to use it</a><a href="#applications">Real-world uses</a><a href="judge.html">Judge Mode ↗</a></div>
+  <a class="expo-btn line" href="#lab">Open lab ↗</a>
+ </div>
+ <div class="expo-hero">
+  <div class="expo-copy">
+   <div class="expo-tag"><i></i> SCIENCE FAIR &nbsp; / &nbsp; AI MEMORY LAB</div>
+   <h1>Can AI trust<br>its <em>memory?</em></h1>
+   <p>One question. Four ways to find an answer. Watch Jarvis search its memories, then see if you can spot the clue it missed.</p>
+   <div class="expo-actions"><button class="expo-btn" data-play><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h8q4 0 5 7l1 5q-1 4-6-2H8q-5 6-6 2l1-5q1-7 5-7Z"/><path d="M6 11h5m-2.5-2.5v5M15 12h2m0-2h2"/></svg> Play Memory Match</button><a href="#tutorial" class="expo-btn line">Start tutorial ↓</a></div>
+   <small>5 rounds &nbsp; · &nbsp; No download &nbsp; · &nbsp; No research data used</small>
+  </div>
+  <div class="expo-art"><canvas id="orbit" aria-hidden="true"></canvas>
+   <div class="expo-caption"><span>01 / 04 &nbsp; KEYWORD</span><button id="motion">Pause motion</button></div>
+  </div>
+ </div>
+ <section id="tutorial" class="expo-section">
+  <div class="expo-tag">01 &nbsp; / &nbsp; INTERACTIVE TUTORIAL</div>
+  <h2>Follow a question through Jarvis.</h2>
+  <div class="expo-tutorial">
+   <div class="expo-steps" id="expoSteps"></div>
+   <div class="expo-screen"><div id="lesson"></div>
+    <div class="expo-controls"><button id="prevStep" class="expo-btn line">← Back</button><output id="stepCount"></output><button id="nextStep" class="expo-btn">Next →</button></div>
+   </div>
+  </div>
+ </section>
+ <section id="applications" class="expo-section">
+  <div class="expo-tag">02 &nbsp; / &nbsp; BEYOND THE SCIENCE FAIR</div>
+  <h2>When does the right memory matter?</h2>
+  <p>Try a fictional scenario. Change the search method to see which notes get through.</p>
+  <div id="caseTabs" class="expo-actions"></div>
+  <div class="expo-case"><div id="caseText"></div><div id="caseTrace"></div></div>
+  <p class="expo-note">These examples run the lab’s retrieval rules on sample notes. The highlighted notes show what the AI would receive. They don’t tell you whether its answer will be correct.</p>
+ </section>
+ <div class="expo-end">
+  <div><div class="expo-tag">03 &nbsp; / &nbsp; YOUR TURN</div><h2>Can you beat the search?</h2></div>
+  <div class="expo-actions"><button class="expo-btn" data-play>Play Memory Match →</button><a class="expo-btn line" href="judge.html">Try Judge Mode ↗</a></div>
+ </div>
+ <div class="expo-bottom"><a href="#lab">Research lab ↗</a><a href="history.html">Your saved history ↗</a><a href="#exhibit">Back to top ↑</a></div>
+ </div>
+ <dialog id="match" aria-labelledby="gameTitle"><div class="game-head"><b id="gameTitle">MEMORY MATCH</b><button id="closeGame" aria-label="Close game">×</button></div><div id="round"></div></dialog>
+</div>
+
   <div class="noise"></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Memory Jarvis home">
@@ -37,7 +85,7 @@
       <button class="nav-btn" data-view="benchmark">Benchmark</button>
       <button class="nav-btn" data-view="map">Memory Map</button>
     </nav>
-    <div class="live"><span></span> DEMO ONLINE · <b id="test-log-status">PRIVATE TEST LOG</b></div>
+    <div class="live"><a href="#exhibit" style="color:#70f9d5;font-size:12px">Tutorial + game</a> · <b id="test-log-status">PRIVATE TEST LOG</b></div>
   </header>
 
   <main>
@@ -330,6 +378,7 @@
   <script src="core.js?v=4"></script>
   <script src="app.js?v=4"></script>
   <script src="trials.js?v=4"></script>
+<script src="exhibit.js?v=1"></script>
 </body>
 </html>
 

@@ -1,0 +1,81 @@
+#exhibit{display:none}
+body.show-expo> :not(#exhibit){display:none!important}
+body.show-expo{background:#060910}
+.show-expo #exhibit{display:block}
+#exhibit{--teal:#64ffde;--ice:#f0f7ff;--muted:#a7b6ca;--rule:#263346;color:var(--ice);background:radial-gradient(ellipse 52% 26% at 76% 12%,#0a323840,transparent),radial-gradient(ellipse 60% 30% at 0 53%,#22204555,transparent),#060910;font:16px/1.5 system-ui,sans-serif;overflow:clip}
+#exhibit :is(button,a,select){cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+#exhibit a{color:inherit;text-decoration:none}
+#exhibit :is(button,select){font:inherit;color:inherit;border:0;background:none}
+#exhibit :focus-visible{outline:3px solid #fde79c;outline-offset:4px}
+#exhibit :is(button,a):hover{color:var(--teal)}
+.expo-wrap{width:min(1220px,90%);margin:auto}
+.expo-nav,.expo-actions,.expo-logo,.expo-links,.expo-caption,.expo-controls,.game-head,.expo-end,.expo-bottom,.expo-tag{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.expo-nav,.expo-caption,.expo-controls,.game-head,.expo-end,.expo-bottom{justify-content:space-between}
+.expo-nav{padding:21px 0;border-bottom:1px solid var(--rule)}
+.expo-logo{font-weight:850;letter-spacing:.17em;font-size:19px;gap:10px}
+.expo-logo svg{color:var(--teal)}
+.expo-links,.expo-bottom{color:#bbcada;font-weight:500;font-size:14px;gap:30px}
+#exhibit .expo-btn,#exhibit .expo-tabs button,#caseTabs button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:15px;line-height:1.3;font-weight:650;color:#061717;background:var(--teal);padding:16px 22px;border-radius:10px;border:1px solid transparent}
+#exhibit .expo-btn:hover{transform:translateY(-2px);background:#bafff0;box-shadow:0 5px 26px #38f8dc22}
+#exhibit .line,#exhibit .expo-tabs button,#caseTabs button{border-color:#354259;background:#101825a8;color:#e1ebfa}
+#exhibit .line:hover,#exhibit .expo-tabs button:hover,#caseTabs button:hover{background:#152a38;color:var(--teal);border-color:#60e5cc}
+#exhibit .expo-nav .expo-btn{padding:10px 17px;font-size:14px}
+.expo-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;min-height:clamp(565px,70vh,790px);padding:54px 0}
+.expo-copy{position:relative;z-index:1;animation:expoRise .65s both}
+.expo-tag,.expo-caption,.expo-copy small,.expo-controls output,#exhibit .track,.game-head,.game-meter{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.09em;color:var(--teal)}
+.expo-tag i{width:7px;height:7px;background:var(--teal);box-shadow:0 0 14px var(--teal);border-radius:50%}
+#exhibit h1,#exhibit h2,#exhibit h3{margin:16px 0;line-height:1.06;letter-spacing:-.055em;text-wrap:balance}
+#exhibit h1{font-size:clamp(55px,6.8vw,99px);font-weight:730;margin:24px 0}
+#exhibit em{font-style:normal;background:linear-gradient(107deg,#6affdc 15%,#79dffa 56%,#bdaaff);color:transparent;background-clip:text}
+#exhibit p{color:var(--muted);line-height:1.6;margin:10px 0 20px}
+#exhibit .expo-copy p{font-size:clamp(17px,1.45vw,21px);max-width:490px;margin:0 0 30px}
+.expo-copy small{display:block;color:#9dafc6;letter-spacing:0;margin-top:16px;font-weight:400}
+.expo-art{position:relative;width:114%;margin-left:-7%;aspect-ratio:1.1}
+#orbit{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.expo-caption{position:absolute;bottom:0;left:13%;right:10%;font-size:11px}
+#exhibit #motion{color:#b6c2d4;font-size:11px;border:1px solid var(--rule);border-radius:20px;padding:6px 12px}
+.expo-section,.expo-end,.expo-bottom{border-top:1px solid var(--rule);padding:64px 0;scroll-margin-top:10px}
+#exhibit h2{font-size:clamp(32px,3.8vw,54px)}
+#exhibit h3{font-size:clamp(25px,2.3vw,34px);line-height:1.16;letter-spacing:-.035em}
+.expo-tutorial,.expo-case{display:grid;grid-template-columns:1fr 1.65fr;gap:24px;margin-top:32px}
+.expo-steps{display:grid;align-content:start;gap:8px}
+#exhibit .expo-steps button,#exhibit .choice{display:flex;gap:16px;align-items:center;text-align:left;padding:18px 20px;border:1px solid var(--rule);border-radius:14px;font-weight:550;color:#ccd6e5;background:#0c121e}
+.expo-steps b,.choice b{font:600 13px monospace;color:#92a5bd}
+#exhibit button[aria-pressed=true],#exhibit .choice.hit{border-color:#53e2c7;background:linear-gradient(105deg,#0d3437,#0a1d2a);color:var(--teal)}
+#exhibit button[aria-pressed=true] b{color:inherit}
+.expo-screen,.expo-case,#match{background:linear-gradient(125deg,#101d2c,#0a101c 76%);border:1px solid #314256;border-radius:22px;padding:clamp(18px,2.7vw,38px)}
+.expo-screen{display:flex;flex-direction:column;justify-content:space-between;min-height:420px}
+.expo-controls{padding-top:20px;margin-top:20px;border-top:1px solid var(--rule)}
+#exhibit button:disabled{opacity:.4;cursor:default;transform:none}
+#exhibit .expo-tabs,#caseTabs{display:flex;gap:8px;flex-wrap:wrap}
+#exhibit .expo-tabs button,#caseTabs button,#exhibit .expo-controls .expo-btn{padding:10px 14px;font-size:14px}
+#exhibit .example{padding:16px 18px;background:#07111e;border-left:3px solid #a995fe;font-size:16px;margin:16px 0;line-height:1.55}
+#exhibit .track{letter-spacing:.04em;font-size:11px;display:block}
+#exhibit .bar-note{position:relative;padding:13px 16px;margin:10px 0;border:1px solid #23364c;border-radius:10px;overflow:hidden;isolation:isolate;color:#aab9cc}
+#exhibit .bar-note:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--score);background:#889cb411;animation:expoFill .6s both;transform-origin:left;z-index:-1}
+#exhibit .bar-note.kept{border-color:#3cb8a6;color:#eafffb}
+#exhibit .kept:before{background:#45f4ce19}
+#exhibit .bar-note:not(.kept) .track{color:#aab9cc}
+.expo-case{grid-template-columns:1fr 1.15fr;gap:36px}
+#caseTabs{margin-top:25px}
+#exhibit .expo-note{font-size:14px;max-width:880px}
+.expo-end{margin-top:10px}
+.expo-bottom{padding:25px 0}
+#match{width:min(620px,94vw);max-height:92dvh;color:var(--ice);box-shadow:0 22px 110px #000b}
+#match::backdrop{background:#02060cdc;backdrop-filter:blur(9px)}
+#match[open],.expo-appear{animation:expoRise .32s both}
+#exhibit #closeGame{padding:0 9px;font:28px system-ui;color:white}
+.game-meter{display:flex;justify-content:space-between;color:#c7b9ff;margin:16px 0}
+#exhibit .choice{width:100%;margin:8px 0;font-size:15px;padding:13px 15px}
+#exhibit .choice:disabled{opacity:.78}
+#exhibit .choice.miss{border-color:#ff948d;color:#ffc2b8}
+#exhibit .choice:enabled:hover,#exhibit .expo-steps button:hover{border-color:var(--teal)}
+#exhibit .choice.hit{opacity:1;animation:expoRise .32s both}
+#exhibit .game-track{height:5px;background:#273448;border-radius:5px}
+.game-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#68ffdd,#968aff);animation:expoFill .4s both;transform-origin:left}
+#match .tally{font-size:clamp(54px,10vw,88px);font-weight:750;letter-spacing:-.055em}
+@keyframes expoRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes expoFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:930px){.expo-hero{grid-template-columns:1.1fr 1fr}.expo-art{width:120%;margin-left:-10%}.expo-links{gap:15px}.expo-caption{left:10%;right:10%}.expo-tutorial{grid-template-columns:1fr 1.5fr}}
+@media(max-width:760px){.expo-hero,.expo-tutorial,.expo-case{grid-template-columns:minmax(0,1fr)}.expo-hero{padding:40px 0 24px}.expo-art{width:100%;margin:0;max-height:445px}.expo-links{order:3;width:100%;justify-content:space-between;font-size:13px;gap:6px}.expo-nav{padding:14px 0}.expo-section,.expo-end{padding:38px 0}.expo-steps{grid-template-columns:repeat(2,1fr)}#exhibit .expo-steps button{font-size:14px;padding:12px;gap:8px}#exhibit .expo-btn{font-size:14px;padding:13px 14px}.expo-caption{left:2%;right:2%}.expo-actions{gap:8px}.expo-case{gap:10px}.expo-bottom{gap:12px;font-size:13px}#exhibit h1{font-size:clamp(45px,11.8vw,72px)}.expo-copy small{font-size:11px}.expo-screen{min-height:0}.expo-controls{gap:6px}}
+@media(prefers-reduced-motion:reduce){#exhibit *,#exhibit *:before{animation:none!important;transition:none!important}}
