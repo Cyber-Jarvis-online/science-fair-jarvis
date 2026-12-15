@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Interactive science-fair lab for visualizing AI memory retrieval methods.">
   <title>Memory Jarvis Lab</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=lab3">
   <style>
     /* High-contrast live reasoning theater */
     .thinking-theater{background:radial-gradient(circle at 50% 48%,#17495b 0,#071821 42%,#010407 82%);color:#efffff;backdrop-filter:blur(10px)}
@@ -48,18 +48,22 @@
         <button id="wipe-memory" class="outline danger full">Start new trial · wipe trial memory</button>
         <div id="memory-list" class="memory-list"></div>
         <button id="add-memory" class="outline full">+ Add demo memory</button>
-        <div class="privacy-note"><b>BROWSER-SAVED MODE</b><br>Custom memories, tasks, and test results stay in this browser. Use Export Data to move them safely to another computer.</div>
+        <div class="privacy-note"><b>BROWSER-SAVED MODE</b><br>Custom memories, tasks, and test results stay in this browser. Export answers separately under Score trials.</div>
       </aside>
 
       <section class="chat-panel panel">
         <div class="chat-head">
-          <div><span class="kicker">CONVERSATION 01</span><h1>Ask Jarvis to remember.</h1></div>
+          <div><span class="kicker">EXPERIMENT  /  03</span><h1>Memory Lab</h1></div>
           <button id="clear-chat" class="ghost">Clear</button>
         </div>
-        <div id="conversation" class="conversation">
+        <section class="engine">
+<div><button id="load-ai" class="outline">Load AI</button><button class="primary" id="review">Score trials</button></div>
+<small id="engine-status" role="status">Local Qwen 1.5B · First use downloads about 1 GB. WebGPU required.</small>
+</section>
+<div id="conversation" class="conversation">
           <article class="message jarvis">
             <div class="avatar">J</div>
-            <div><span>JARVIS</span><p>I can answer from stored memories and show exactly why each one was retrieved. Try a question below.</p></div>
+            <div><span>JARVIS</span><p>Choose a method and ask me anything. Each question starts fresh. Check my answer against your answer key, even if I sound certain.</p></div>
           </article>
         </div>
         <div class="suggestions" id="suggestions">
@@ -98,7 +102,8 @@
           <span>QUERY SIGNAL</span>
           <div id="query-tokens" class="chips"><i>waiting</i></div>
         </div>
-        <div id="rankings" class="rankings empty-state">
+        <details class="rule"><summary>How many memories?</summary>Keep scores ≥ 0.16 and ≥ 75% of the highest score, in rank order up to 2,400 UTF-8 bytes. Ties follow bank order. Recency uses age alone, even for unrelated notes. Scores measure retrieval, not truth.</details>
+<div id="rankings" class="rankings empty-state">
           <div class="scanner"><i></i></div>
           <p>Run a query to see which memories rise to the top.</p>
         </div>
@@ -178,7 +183,7 @@
         <div>
           <span class="kicker">THE SCIENCE-FAIR EXPERIMENT</span>
           <h2>Which memory method recalls the right facts?</h2>
-          <p>Run the same six questions through four retrieval strategies. The benchmark measures whether the expected memory appears in the top three results.</p>
+          <p>Run the same six questions through four retrieval strategies. The benchmark measures whether the expected memory is selected. This demo does not generate answers.</p>
         </div>
         <div class="experiment-actions"><button id="start-demo" class="outline">Start 2-minute guided demo</button><button id="run-benchmark" class="primary">Run all 24 trials</button></div>
       </div>
@@ -188,12 +193,12 @@
       </div>
       <div class="metric-grid">
         <article class="metric panel"><span>INDEPENDENT VARIABLE</span><b>Retrieval method</b><small>Keyword · Semantic · Recency · Hybrid</small></article>
-        <article class="metric panel"><span>DEPENDENT VARIABLE</span><b>Precision@3</b><small>Expected memories found in the top three</small></article>
-        <article class="metric panel"><span>CONTROLLED VARIABLES</span><b>Same memory bank</b><small>Same questions, weights, and result count</small></article>
+        <article class="metric panel"><span>DEPENDENT VARIABLE</span><b>Memory hit rate</b><small>Expected memories selected</small></article>
+        <article class="metric panel"><span>CONTROLLED VARIABLES</span><b>Same memory bank</b><small>Same questions, bank and selection rule</small></article>
       </div>
       <div class="results-grid">
         <article class="panel chart-card">
-          <div class="section-title"><span>PRECISION@3</span><b id="best-method">NOT RUN</b></div>
+          <div class="section-title"><span>MEMORY HIT RATE</span><b id="best-method">NOT RUN</b></div>
           <div id="benchmark-chart" class="benchmark-chart">
             <div class="chart-placeholder">Press “Run all 24 trials” to collect results.</div>
           </div>
@@ -213,7 +218,7 @@
       <section class="teacher-qa panel">
         <div class="section-title"><span>TEACHER &amp; JUDGE QUESTIONS</span><b>CLICK TO PRACTICE</b></div>
         <div class="qa-grid">
-          <details><summary>Why is this a real experiment?</summary><p>It changes one independent variable—the retrieval method—and measures the same dependent variable, Precision@3, while keeping the memory bank and questions constant.</p></details>
+          <details><summary>Why is this a real experiment?</summary><p>It changes one independent variable—the retrieval method—and measures the same dependent variable, Memory hit rate, while keeping the memory bank and questions constant.</p></details>
           <details><summary>What does the hypothesis predict?</summary><p>Hybrid retrieval should find the expected memory more often than keyword-only retrieval when questions use different wording.</p></details>
           <details><summary>What is the biggest limitation?</summary><p>The demonstration dataset is intentionally small. It shows how the methods differ, but it cannot prove that one method wins for every possible AI system.</p></details>
           <details><summary>What is the real-world connection?</summary><p>Search engines, medical-record systems, customer-service tools, and personal assistants all retrieve evidence before generating an answer.</p></details>
@@ -300,7 +305,31 @@
   </section>
 
   <footer><span>MEMORY JARVIS LAB · EDUCATIONAL PROTOTYPE</span><span>Transparent retrieval, not hidden magic.</span></footer>
-  <script src="app.js?v=selected-retrieval"></script>
+<dialog id="scores">
+<button class="dialog-close" aria-label="Close" onclick="this.parentElement.close()">×</button>
+<span class="kicker">JARVIS  /  HUMAN REVIEW</span><h3>Trial results</h3>
+<p class="aside-copy">Compare each response to your answer key. Review order is shuffled and the method is hidden. Mark unsupported factual claims as hallucinations and off-topic content as irrelevant. Both flags can apply.</p>
+<form id="grade-form">
+<strong id="blind-question"></strong><div id="blind-answer"></div>
+<div class="choices">
+<label><input type="radio" name="outcome" value="correct" required>Correct</label>
+<label><input type="radio" name="outcome" value="incorrect">Incorrect</label>
+<label><input type="radio" name="outcome" value="abstain">Abstained</label>
+</div>
+<div class="choices">
+<label><input type="checkbox" name="hallucination">Hallucination</label>
+<label><input type="checkbox" name="irrelevance">Irrelevant</label>
+</div><button class="primary">Save grade &amp; continue</button>
+</form>
+<p id="review-empty">No answers waiting for review.</p>
+<select id="bank-filter" aria-label="Results by memory bank"></select>
+<div style="overflow:auto"><table><thead><tr><th>Method</th><th>Graded</th><th>Correct</th><th>Halluc.</th><th>Irrel.</th><th>Abstain</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p class="aside-copy">Rates use all graded trials for the selected bank, including abstentions. Use the same questions per method. Export before wiping memory.</p>
+<button class="outline" id="export-trials">Export all trials · JSON</button>
+</dialog>
+  <script src="app.js?v=lab3"></script>
+  <script src="trials.js?v=lab3"></script>
 </body>
 </html>
+
 

@@ -41,9 +41,9 @@ sessionStorage.setItem('memory-jarvis-test-session',TEST_SESSION);
 let assistantItems=loadAssistantItems(),assistantFilter='all',demoStep=0;
 const DEMO_STEPS=[
  {label:'THE PROBLEM',title:'AI can remember the wrong thing.',body:'Personal assistants store many facts, but the useful memory may use different words than the question. The project tests which retrieval method finds the right memory most reliably.',script:'“My project asks: which retrieval method best helps an AI recall the correct stored information?”'},
- {label:'THE HYPOTHESIS',title:'Hybrid retrieval should win.',body:'Keyword search is precise but misses paraphrases. Semantic search understands related meaning. Recency values new information. The hypothesis predicts that combining them will produce the best Precision@3.',script:'“I predict hybrid retrieval will outperform keyword-only retrieval, especially when the question paraphrases the memory.”'},
- {label:'THE VARIABLES',title:'Change one thing. Measure one result.',body:'Independent variable: retrieval method. Dependent variable: whether the expected memory appears in the top three. Controls: same memory bank, questions, weights, computer, and number of results.',script:'“Only the retrieval method changes. Everything else stays constant.”'},
- {label:'LIVE EXPERIMENT',title:'Run the same 24 trials.',body:'Six controlled questions are tested with keyword, semantic, recency, and hybrid retrieval. Watch the trial log and compare the final Precision@3 bars.',script:'Press “Run experiment” and explain that every method receives the same questions.',action:'benchmark'},
+ {label:'THE HYPOTHESIS',title:'Hybrid retrieval should win.',body:'Keyword search is precise but misses paraphrases. Semantic search understands related meaning. Recency values new information. The hypothesis predicts that combining them will produce the best memory hit rate.',script:'“I predict hybrid retrieval will outperform keyword-only retrieval, especially when the question paraphrases the memory.”'},
+ {label:'THE VARIABLES',title:'Change one thing. Measure one result.',body:'Independent variable: retrieval method. Dependent variable: whether the expected memory is selected. Controls: same memory bank, questions, weights, computer, and selection rule.',script:'“Only the retrieval method changes. Everything else stays constant.”'},
+ {label:'LIVE EXPERIMENT',title:'Run the same 24 trials.',body:'Six controlled questions are tested with keyword, semantic, recency, and hybrid retrieval. Watch the trial log and compare the final memory hit rate bars.',script:'Press “Run experiment” and explain that every method receives the same questions.',action:'benchmark'},
  {label:'CONCLUSION',title:'Let the evidence decide.',body:'Compare the final percentages with the hypothesis. A result that rejects the hypothesis is still scientifically useful. Finish by naming the small-dataset limitation and the real-world connection.',script:'“The evidence supported—or did not support—my hypothesis. The main limitation is the small demonstration dataset.”'}
 ];
 
@@ -76,16 +76,17 @@ const scoringMethods={
  hybrid:(query,memory,days)=>.45*scoringMethods.keyword(query,memory)
   +.40*scoringMethods.semantic(query,memory)+.15*scoringMethods.recency(query,memory,days),
 };
+function age(m){return m.createdAt?Math.max(0,Math.floor((Date.now()-m.createdAt)/86400000)):m.days}
 function retrieve(query,chosen){
  const start=performance.now(),queryTokens=tokenize(query),score=scoringMethods[chosen];
  const results=memories.map(memory=>({
-  ...memory,score:score(queryTokens,tokenize(memory.text+' '+memory.tags.join(' ')),memory.days),
+  ...memory,days:age(memory),score:score(queryTokens,tokenize(memory.text+' '+memory.tags.join(' ')),age(memory)),
  })).sort((a,b)=>b.score-a.score);
  return {results,ms:Math.max(.1,performance.now()-start)};
 }
 function renderMemories(){
  $('#memory-count').textContent=memories.length;
- $('#memory-list').innerHTML=memories.map(m=>`<article class="memory-card ${lastResults.slice(0,3).some(r=>r.id===m.id)?'retrieved':''}" data-memory="${m.id}"><b>${m.id} · ${esc(m.source)}</b><p>${esc(m.text)}</p><small>${m.tags.map(esc).join(' · ')} · ${m.days}d ago</small></article>`).join('');
+ $('#memory-list').innerHTML=memories.map(m=>`<article class="memory-card ${lastResults.some(r=>r.id===m.id)?'retrieved':''}" data-memory="${m.id}"><b>${m.id} · ${esc(m.source)}</b><p>${esc(m.text)}</p><small>${m.tags.map(esc).join(' · ')} · ${age(m)}d ago</small></article>`).join('');
 }
 function formula(chosen){
  const details={
@@ -98,7 +99,7 @@ function formula(chosen){
 }
 function renderTrace(query,results,ms,chosen){
  $('#latency').textContent=ms.toFixed(2)+' ms';
- $('#query-tokens').innerHTML=concepts(tokenize(query)).map(x=>'<i>'+esc(x)+'</i>').join('');
+ $('#query-tokens').innerHTML=tokenize(query).map(x=>'<i>'+esc(x)+'</i>').join('');
  $('#rankings').classList.toggle('empty-state',results.length===0);
  $('#rankings').innerHTML=results.length?results.map((r,i)=>{
   const percent=Math.round(r.score*100);
@@ -132,15 +133,15 @@ function briefingText(){
 }
 function generateBriefing(){const html=briefingText();$('#assistant-briefing').innerHTML=html;return plain(html)}
 function renderFlow(query,route,source,chosen){
- const keys=concepts(tokenize(query)).slice(0,3),labels={memory:chosen.toUpperCase(),knowledge:'KNOWLEDGE',visual:'VISUAL DATA',assistant:'PERSONAL ASSISTANT'};
+ const keys=tokenize(query),labels={memory:chosen.toUpperCase(),knowledge:'KNOWLEDGE',visual:'VISUAL DATA',assistant:'PERSONAL ASSISTANT'};
  $('#trace-flow').className=`trace-flow active ${route}`;
- $('#trace-flow').innerHTML=`<div class="trace-node"><span>01</span><b>QUESTION</b><small>${esc(query)}</small></div><i></i><div class="trace-node"><span>02</span><b>CONCEPTS</b><small>${esc(keys.join(' · ')||'none')}</small></div><i></i><div class="trace-node"><span>03</span><b>ROUTE</b><small>${labels[route]}</small></div><i></i><div class="trace-node"><span>04</span><b>ANSWER</b><small>${esc(source)}</small></div>`;
+ $('#trace-flow').innerHTML=`<div class="trace-node"><span>01</span><b>QUESTION</b><small>${esc(query)}</small></div><i></i><div class="trace-node"><span>02</span><b>WORDS</b><small>${esc(keys.join(' · ')||'none')}</small></div><i></i><div class="trace-node"><span>03</span><b>ROUTE</b><small>${labels[route]}</small></div><i></i><div class="trace-node"><span>04</span><b>CONTEXT</b><small>${esc(source)}</small></div>`;
  $('#intent-badge').className=`intent-badge ${route}`;$('#intent-badge').textContent=`ROUTE · ${labels[route]}`;
 }
 function closeTheater(){clearTimeout(theaterTimer);const t=$('#thinking-theater');t.classList.add('closing');setTimeout(()=>{t.className='thinking-theater';t.setAttribute('aria-hidden','true')},280)}
 function playTheater(query,route,evidence=[]){
- const t=$('#thinking-theater'),keys=concepts(tokenize(query)).slice(0,3),routeNames={memory:'PERSONAL MEMORY',knowledge:'EDUCATIONAL KNOWLEDGE',visual:'VISUAL DATA',assistant:'PERSONAL ASSISTANT'};
- lastTheater={query,route,evidence};clearTimeout(theaterTimer);t.className=`thinking-theater open ${route}`;t.setAttribute('aria-hidden','false');$('#theater-query').textContent=query;$('#theater-keywords').innerHTML=(keys.length?keys:['context']).map(k=>`<b>${esc(k)}</b>`).join('');$('#theater-route').textContent=routeNames[route];$('#theater-evidence').innerHTML=(evidence.length?evidence:['No evidence']).slice(0,3).map(x=>`<b>${esc(String(x).slice(0,34))}</b>`).join('');$('#theater-status').textContent='ANALYZING QUESTION';void t.offsetWidth;t.classList.add('playing');$('#replay-trace').hidden=false;
+ const t=$('#thinking-theater'),keys=tokenize(query),routeNames={memory:'PERSONAL MEMORY',knowledge:'EDUCATIONAL KNOWLEDGE',visual:'VISUAL DATA',assistant:'PERSONAL ASSISTANT'};
+ lastTheater={query,route,evidence};clearTimeout(theaterTimer);t.className=`thinking-theater open ${route}`;t.setAttribute('aria-hidden','false');$('#theater-query').textContent=query;$('#theater-keywords').innerHTML=(keys.length?keys:['context']).map(k=>`<b>${esc(k)}</b>`).join('');$('#theater-route').textContent=routeNames[route];$('#theater-evidence').innerHTML=(evidence.length?evidence:['No evidence']).map(x=>`<b>${esc(String(x).slice(0,34))}</b>`).join('');$('#theater-status').textContent='ANALYZING QUESTION';void t.offsetWidth;t.classList.add('playing');$('#replay-trace').hidden=false;
  setTimeout(()=>{if(t.classList.contains('open'))$('#theater-status').textContent='EXTRACTING KEY CONCEPTS'},650);setTimeout(()=>{if(t.classList.contains('open'))$('#theater-status').textContent=`ROUTING TO ${routeNames[route]}`},1500);setTimeout(()=>{if(t.classList.contains('open'))$('#theater-status').textContent='PULLING RELEVANT EVIDENCE'},2350);setTimeout(()=>{if(t.classList.contains('open'))$('#theater-status').textContent='ANSWER READY · TAP TO CONTINUE'},3350);theaterTimer=setTimeout(closeTheater,8000);
 }
 function stockTab(symbol,tab){
@@ -172,21 +173,8 @@ function runQuery(query){
   $('.method').focus();
   return;
  }
- addMessage('user',query);
  const out=retrieve(query,chosen);
- lastResults=out.results.filter(result=>result.score>.08).slice(0,3);
- const evidence=lastResults.map(result=>result.id+' · '+result.source);
- const response=lastResults.length
-  ?lastResults.map(result=>esc(result.text)+' <sup>['+esc(result.id)+']</sup>').join(' ')
-  :'I couldn’t find a matching memory with this method.';
- renderTrace(query,lastResults,out.ms,chosen);
- renderFlow(query,'memory',lastResults[0]?.id||'NO MATCH',chosen);
- beginAgentMission(query,'memory',evidence);
- playTheater(query,'memory',evidence);
- setTimeout(()=>{
-  addMessage('jarvis',response,chosen.toUpperCase()+' RETRIEVAL','memory',evidence);
-  logInteraction(query,'memory',response,evidence,chosen);
- },2800);
+ askModel(query,chosen,out.results,out.ms);
 }
 function switchView(name){$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$$('.view').forEach(v=>v.classList.toggle('active',v.id===`${name}-view`));if(name==='map')renderMap();if(name==='assistant')renderAssistant()}
 
@@ -210,7 +198,7 @@ $('#query').addEventListener('input',e=>{e.target.style.height='auto';e.target.s
 $$('[data-query]').forEach(b=>b.onclick=()=>runQuery(b.dataset.query));
 $('#clear-chat').onclick=()=>{$('#conversation').innerHTML='<article class="message jarvis"><div class="avatar">J</div><div><span>JARVIS</span><p>Conversation cleared. The memory bank is unchanged.</p></div></article>'};
 $('#add-memory').onclick=()=>$('#memory-dialog').showModal();
-$('#save-memory').onclick=e=>{e.preventDefault();const text=$('#memory-text').value.trim();if(!text)return;const n=memories.filter(m=>m.custom).length+1;memories.push({id:`U${n}`,text,tags:$('#memory-tags').value.split(',').map(x=>x.trim()).filter(Boolean),days:0,source:'You',custom:true});saveCustom();renderMemories();$('#memory-form').reset();$('#memory-dialog').close()};
+$('#save-memory').onclick=e=>{e.preventDefault();const text=$('#memory-text').value.trim();if(!text)return;const n=memories.filter(m=>m.custom).length+1;memories.push({id:`U${n}`,text,tags:$('#memory-tags').value.split(',').map(x=>x.trim()).filter(Boolean),days:0,createdAt:Date.now(),source:'You',custom:true});saveCustom();renderMemories();$('#memory-form').reset();$('#memory-dialog').close()};
 function openWipeDialog(){
  $('#wipe-form').reset();
  $('#wipe-error').hidden=true;
@@ -225,7 +213,7 @@ $('#wipe-form').onsubmit=event=>{
   $('#wipe-error').hidden=false;
   return;
  }
- for(const key of ['memory-jarvis-custom','memory-jarvis-assistant','memory-jarvis-test-log','memory-jarvis-last-wipe-backup']){
+ for(const key of [STORE,'memory-jarvis-custom','memory-jarvis-assistant','memory-jarvis-test-log','memory-jarvis-last-wipe-backup']){
   localStorage.removeItem(key);
  }
  sessionStorage.removeItem('memory-jarvis-test-session');
@@ -262,14 +250,18 @@ function closeDemo(){$('#demo-coach').classList.remove('open');$('#demo-coach').
 $('#start-demo').onclick=openDemo;$('#demo-close').onclick=closeDemo;$('#demo-back').onclick=()=>{if(demoStep>0){demoStep--;renderDemoStep()}};$('#demo-next').onclick=()=>{if(demoStep<DEMO_STEPS.length-1){demoStep++;renderDemoStep()}else{closeDemo();logInteraction('Completed guided science fair demo','science-fair-coach','Completed all five presentation steps.',DEMO_STEPS.map(x=>x.label))}};
 
 function runBenchmark(){
+ if(!BENCHMARKS.every(t=>memories.some(m=>m.id===t.expected))){alert('The demo requires the original sample memories. Use Chat Lab to test your own bank.');return}
  const methods=['keyword','semantic','recency','hybrid'];let i=0,rows=[],wins={keyword:0,semantic:0,recency:0,hybrid:0};
  $('#trial-log').innerHTML='';$('#benchmark-chart').innerHTML='<div class="chart-placeholder">Running controlled trials…</div>';
- const step=()=>{if(i>=24){renderBenchmark(wins,rows);return}const m=methods[Math.floor(i/BENCHMARKS.length)],test=BENCHMARKS[i%BENCHMARKS.length],all=retrieve(test.q,m).results,top=all.slice(0,3),expected=all.find(x=>x.id===test.expected),score=Math.round((expected?.score||0)*100),pass=top.some(x=>x.id===test.expected);if(pass)wins[m]++;rows.push({m,q:test.q,pass,score,rank:top.findIndex(x=>x.id===test.expected)+1});i++;$('#trial-count').textContent=`${i} / 24`;$('#trial-log').innerHTML=`<div class="trial-row"><b>${m}</b><span>${esc(test.q)} · score ${score}%</span><b class="${pass?'pass':'fail'}">${pass?'PASS':'MISS'}</b></div>`+$('#trial-log').innerHTML;setTimeout(step,55)};step();
+ const step=()=>{if(i>=24){renderBenchmark(wins,rows);return}const m=methods[Math.floor(i/BENCHMARKS.length)],test=BENCHMARKS[i%BENCHMARKS.length],all=retrieve(test.q,m).results,top=selectContext(all),expected=all.find(x=>x.id===test.expected),score=Math.round((expected?.score||0)*100),pass=top.some(x=>x.id===test.expected);if(pass)wins[m]++;rows.push({m,q:test.q,pass,score,rank:top.findIndex(x=>x.id===test.expected)+1});i++;$('#trial-count').textContent=`${i} / 24`;$('#trial-log').innerHTML=`<div class="trial-row"><b>${m}</b><span>${esc(test.q)} · score ${score}%</span><b class="${pass?'pass':'fail'}">${pass?'PASS':'MISS'}</b></div>`+$('#trial-log').innerHTML;setTimeout(step,55)};step();
 }
-function renderBenchmark(wins){const methods=['keyword','semantic','recency','hybrid'];const best=methods.reduce((a,b)=>wins[a]>=wins[b]?a:b);$('#best-method').textContent=`BEST · ${best.toUpperCase()}`;$('#benchmark-chart').innerHTML=methods.map(m=>{const pct=wins[m]/BENCHMARKS.length*100;return `<div class="bar-col"><b>${Math.round(pct)}%</b><div class="bar" style="height:${pct}%"></div><span>${m}</span></div>`}).join('');const supported=best==='hybrid',bestPct=Math.round(wins[best]/BENCHMARKS.length*100),hybridPct=Math.round(wins.hybrid/BENCHMARKS.length*100);$('#experiment-conclusion').innerHTML=`<span>CONCLUSION</span><b>${supported?'The evidence supports the hypothesis.':'The evidence does not support the hypothesis.'}</b><p>${best.toUpperCase()} retrieval performed best at ${bestPct}%, while HYBRID reached ${hybridPct}%. ${supported?'The combined signals produced the strongest result in this dataset.':'This is a valid scientific result: in this small dataset, semantic matching was more effective than the proposed hybrid weights. The next experiment should test more questions or adjust the hybrid weights.'}</p>`}
+function renderBenchmark(wins){const methods=['keyword','semantic','recency','hybrid'];const best=methods.reduce((a,b)=>wins[a]>=wins[b]?a:b);$('#best-method').textContent=`BEST · ${best.toUpperCase()}`;$('#benchmark-chart').innerHTML=methods.map(m=>{const pct=wins[m]/BENCHMARKS.length*100;return `<div class="bar-col"><b>${Math.round(pct)}%</b><div class="bar" style="height:${pct}%"></div><span>${m}</span></div>`}).join('');const leaders=methods.filter(m=>wins[m]===wins[best]);
+ $('#best-method').textContent=leaders.length>1?'TIE':best.toUpperCase();
+ $('#experiment-conclusion').textContent='Highest hit count · '+leaders.join(' + ')+' ('+wins[best]+'/6). Hybrid '+wins.hybrid+'/6 vs keyword '+wins.keyword+'/6. This checks retrieval only. Score actual answers in Chat Lab.'}
 $('#run-benchmark').onclick=runBenchmark;
 
 function renderMap(){
  const svg=$('#memory-map'),w=svg.clientWidth||800,h=svg.clientHeight||620;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const top=memories.slice(0,7);const allConcepts=[...new Set(top.flatMap(m=>concepts(tokenize(m.text+' '+m.tags.join(' '))).slice(0,4)))].slice(0,14);const memNodes=top.map((m,i)=>({...m,x:w*.55+Math.cos(i/top.length*Math.PI*2)*w*.25,y:h*.5+Math.sin(i/top.length*Math.PI*2)*h*.34}));const conNodes=allConcepts.map((c,i)=>({id:c,x:w*.55+Math.cos(i/allConcepts.length*Math.PI*2+.2)*w*.43,y:h*.5+Math.sin(i/allConcepts.length*Math.PI*2+.2)*h*.43}));let html='';for(const m of memNodes){const cs=concepts(tokenize(m.text+' '+m.tags.join(' ')));for(const c of conNodes.filter(x=>cs.includes(x.id)))html+=`<line class="edge" x1="${m.x}" y1="${m.y}" x2="${c.x}" y2="${c.y}"/>`}for(const c of conNodes)html+=`<circle class="concept-node" cx="${c.x}" cy="${c.y}" r="8"/><text class="concept-label" x="${c.x+11}" y="${c.y+3}">${esc(c.id)}</text>`;for(const m of memNodes)html+=`<g data-map-memory="${m.id}"><circle class="memory-node" cx="${m.x}" cy="${m.y}" r="24"/><text class="node-label" text-anchor="middle" x="${m.x}" y="${m.y+3}">${m.id}</text></g>`;svg.innerHTML=html;$$('[data-map-memory]').forEach(g=>g.onclick=()=>{const m=memories.find(x=>x.id===g.dataset.mapMemory);$('#map-inspector').innerHTML=`<span>SELECTED MEMORY · ${m.id}</span><b>${esc(m.source)}</b><p>${esc(m.text)}</p><p>Concepts: ${concepts(tokenize(m.text+' '+m.tags.join(' '))).join(' · ')}</p>`})
 }
 renderMemories();renderAssistant();pullCloudState();
+
