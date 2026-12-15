@@ -26,6 +26,7 @@ const DEMO_STEPS=[
 ];
 
 function loadMemories(){
+ if(schoolActive())return SCHOOL_MEMORIES.slice();
  const presets=localStorage.getItem(WIPE_KEY)?[]:DEFAULT_MEMORIES;
  try{
   const custom=JSON.parse(localStorage.getItem('memory-jarvis-custom')||'[]');
@@ -48,7 +49,7 @@ async function pullCloudState(){
 function saveCustom(){localStorage.setItem('memory-jarvis-custom',JSON.stringify(memories.filter(m=>m.custom)));scheduleCloudSync()}
 function renderMemories(){
  $('#memory-count').textContent=memories.length;
- $('#memory-list').innerHTML=memories.map(m=>`<article class="memory-card ${lastResults.some(r=>r.id===m.id)?'retrieved':''}" data-memory="${m.id}"><b>${m.id} · ${esc(m.source)}</b><p>${esc(m.text)}</p><small>${m.tags.map(esc).join(' · ')} · ${age(m)}d ago</small></article>`).join('');
+ $('#memory-list').innerHTML=memories.map(m=>`<article class="memory-card ${lastResults.some(r=>r.id===m.id)?'retrieved':''}" data-memory="${m.id}"><b>${m.id} · ${esc(m.source)}</b><p>${esc(m.text)}</p><small>${schoolActive()?'Sequence '+(40-m.days)+' / 40':m.tags.map(esc).join(' · ')+' · '+age(m)+'d ago'}</small></article>`).join('');
 }
 function formula(chosen){
  const details={
@@ -175,7 +176,7 @@ $('#wipe-form').onsubmit=event=>{
   $('#wipe-error').hidden=false;
   return;
  }
- for(const key of [STORE,'memory-jarvis-custom','memory-jarvis-assistant','memory-jarvis-test-log','memory-jarvis-last-wipe-backup']){
+ for(const key of [SCHOOL_MODE,STORE,'memory-jarvis-custom','memory-jarvis-assistant','memory-jarvis-test-log','memory-jarvis-last-wipe-backup']){
   localStorage.removeItem(key);
  }
  sessionStorage.removeItem('memory-jarvis-test-session');
@@ -184,6 +185,7 @@ $('#wipe-form').onsubmit=event=>{
 };
 $('#wipe-confirmation').oninput=()=>{$('#wipe-error').hidden=true};
 window.addEventListener('storage',event=>{
+ if(event.key===SCHOOL_MODE&&event.newValue){location.reload();return}
  if(event.key===WIPE_KEY&&event.newValue){
   sessionStorage.removeItem('memory-jarvis-test-session');
   location.reload();
@@ -223,7 +225,7 @@ function renderBenchmark(wins){const methods=['keyword','semantic','recency','hy
 $('#run-benchmark').onclick=runBenchmark;
 
 function renderMap(){
- const svg=$('#memory-map'),w=svg.clientWidth||800,h=svg.clientHeight||620;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const top=memories.slice(0,7);const allConcepts=[...new Set(top.flatMap(m=>concepts(tokenize(m.text+' '+m.tags.join(' '))).slice(0,4)))].slice(0,14);const memNodes=top.map((m,i)=>({...m,x:w*.55+Math.cos(i/top.length*Math.PI*2)*w*.25,y:h*.5+Math.sin(i/top.length*Math.PI*2)*h*.34}));const conNodes=allConcepts.map((c,i)=>({id:c,x:w*.55+Math.cos(i/allConcepts.length*Math.PI*2+.2)*w*.43,y:h*.5+Math.sin(i/allConcepts.length*Math.PI*2+.2)*h*.43}));let html='';for(const m of memNodes){const cs=concepts(tokenize(m.text+' '+m.tags.join(' ')));for(const c of conNodes.filter(x=>cs.includes(x.id)))html+=`<line class="edge" x1="${m.x}" y1="${m.y}" x2="${c.x}" y2="${c.y}"/>`}for(const c of conNodes)html+=`<circle class="concept-node" cx="${c.x}" cy="${c.y}" r="8"/><text class="concept-label" x="${c.x+11}" y="${c.y+3}">${esc(c.id)}</text>`;for(const m of memNodes)html+=`<g data-map-memory="${m.id}"><circle class="memory-node" cx="${m.x}" cy="${m.y}" r="24"/><text class="node-label" text-anchor="middle" x="${m.x}" y="${m.y+3}">${m.id}</text></g>`;svg.innerHTML=html;$$('[data-map-memory]').forEach(g=>g.onclick=()=>{const m=memories.find(x=>x.id===g.dataset.mapMemory);$('#map-inspector').innerHTML=`<span>SELECTED MEMORY · ${m.id}</span><b>${esc(m.source)}</b><p>${esc(m.text)}</p><p>Concepts: ${concepts(tokenize(m.text+' '+m.tags.join(' '))).join(' · ')}</p>`})
+ const svg=$('#memory-map'),w=svg.clientWidth||800,h=svg.clientHeight||620;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const top=schoolActive()?memories.filter(m=>m.source===$('#map-group').value):memories.slice(0,7);const allConcepts=[...new Set(top.flatMap(m=>concepts(tokenize(m.text+' '+m.tags.join(' '))).slice(0,4)))].slice(0,14);const memNodes=top.map((m,i)=>({...m,x:w*.55+Math.cos(i/top.length*Math.PI*2)*w*.25,y:h*.5+Math.sin(i/top.length*Math.PI*2)*h*.34}));const conNodes=allConcepts.map((c,i)=>({id:c,x:w*.55+Math.cos(i/allConcepts.length*Math.PI*2+.2)*w*.43,y:h*.5+Math.sin(i/allConcepts.length*Math.PI*2+.2)*h*.43}));let html='';for(const m of memNodes){const cs=concepts(tokenize(m.text+' '+m.tags.join(' ')));for(const c of conNodes.filter(x=>cs.includes(x.id)))html+=`<line class="edge" x1="${m.x}" y1="${m.y}" x2="${c.x}" y2="${c.y}"/>`}for(const c of conNodes)html+=`<circle class="concept-node" cx="${c.x}" cy="${c.y}" r="8"/><text class="concept-label" x="${c.x+11}" y="${c.y+3}">${esc(c.id)}</text>`;for(const m of memNodes)html+=`<g data-map-memory="${m.id}"><circle class="memory-node" cx="${m.x}" cy="${m.y}" r="24"/><text class="node-label" text-anchor="middle" x="${m.x}" y="${m.y+3}">${m.id}</text></g>`;svg.innerHTML=html;$$('[data-map-memory]').forEach(g=>g.onclick=()=>{const m=memories.find(x=>x.id===g.dataset.mapMemory);$('#map-inspector').innerHTML=`<span>SELECTED MEMORY · ${m.id}</span><b>${esc(m.source)}</b><p>${esc(m.text)}</p><p>Concepts: ${concepts(tokenize(m.text+' '+m.tags.join(' '))).join(' · ')}</p>`})
 }
-renderMemories();renderAssistant();pullCloudState();
+setupBank();renderMemories();renderAssistant();pullCloudState();
 

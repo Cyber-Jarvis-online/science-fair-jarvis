@@ -79,3 +79,10 @@ body.show-expo{background:#060910}
 @media(max-width:930px){.expo-hero{grid-template-columns:1.1fr 1fr}.expo-art{width:120%;margin-left:-10%}.expo-links{gap:15px}.expo-caption{left:10%;right:10%}.expo-tutorial{grid-template-columns:1fr 1.5fr}}
 @media(max-width:760px){.expo-hero,.expo-tutorial,.expo-case{grid-template-columns:minmax(0,1fr)}.expo-hero{padding:40px 0 24px}.expo-art{width:100%;margin:0;max-height:445px}.expo-links{order:3;width:100%;justify-content:space-between;font-size:13px;gap:6px}.expo-nav{padding:14px 0}.expo-section,.expo-end{padding:38px 0}.expo-steps{grid-template-columns:repeat(2,1fr)}#exhibit .expo-steps button{font-size:14px;padding:12px;gap:8px}#exhibit .expo-btn{font-size:14px;padding:13px 14px}.expo-caption{left:2%;right:2%}.expo-actions{gap:8px}.expo-case{gap:10px}.expo-bottom{gap:12px;font-size:13px}#exhibit h1{font-size:clamp(45px,11.8vw,72px)}.expo-copy small{font-size:11px}.expo-screen{min-height:0}.expo-controls{gap:6px}}
 @media(prefers-reduced-motion:reduce){#exhibit *,#exhibit *:before{animation:none!important;transition:none!important}}
+#memory-list{max-height:60vh;overflow:auto;overscroll-behavior:contain}
+#map-group{padding:12px;background:#112336;color:var(--text);border:1px solid var(--line);border-radius:9px;margin:12px 0}
+#bank-toggle,.history-link{margin:8px 0}
+.history-link{display:block;color:var(--cyan);font-size:13px}
+body:not(.show-expo) [hidden]{display:none!important}
+.topbar nav{overflow-x:auto;max-width:100%;min-width:0}
+@media(max-width:650px){.chat-head{flex-wrap:wrap;gap:10px}.topbar{grid-template-columns:minmax(0,1fr) auto}.topbar .live{font-size:0}.topbar .live b{display:none}}
